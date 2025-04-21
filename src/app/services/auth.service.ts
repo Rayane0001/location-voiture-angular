@@ -4,12 +4,10 @@ import { Observable, throwError, of } from 'rxjs';
 import { catchError, tap, finalize } from 'rxjs/operators';
 import { Router } from '@angular/router';
 
-// --- Interfaces ---
 export interface User {
   id: number;
   name: string;
   email: string;
-  // role?: RoleUser; // On pourra adapter ici plus tard si nécessaire
 }
 
 export interface LoginResponse {
@@ -80,6 +78,10 @@ export class AuthService {
     return throwError(() => new Error('An error occurred. Please try again.'));
   }
 
+  public getToken(): string | null {
+    return this.currentToken();
+  }
+
   login(credentials: { email: string, password: string }): Observable<LoginResponse> {
     const loginUrl = `${this.apiUrl}/login`;
     return this.http.post<LoginResponse>(loginUrl, credentials).pipe(
@@ -88,7 +90,6 @@ export class AuthService {
         if (response.user) {
           this.currentUser.set(response.user);
         }
-        // (pour debug): appeler this.me().subscribe() si user non retourné au login
       }),
       catchError(this.handleError.bind(this))
     );
