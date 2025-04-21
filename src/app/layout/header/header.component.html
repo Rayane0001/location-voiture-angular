@@ -1,10 +1,28 @@
 <header>
   <nav>
     <ul>
-      <li><a routerLink="/">Accueil</a></li>
-      <li><a routerLink="/login">Connexion (Placeholder)</a></li>
-      <li><a routerLink="/register">Inscription (Placeholder)</a></li>
-      <li><a routerLink="/cars">Voitures (Placeholder)</a></li>
+      <li><a routerLink="/">LocationVoitures SAE</a></li>
+
+      @if (!authService.isAuthenticated()) {
+        <li><a routerLink="/login">Connexion</a></li>
+        <li><a routerLink="/register">Inscription</a></li>
+      }
+
+      @if (authService.isAuthenticated(); as isAuthenticated) {
+        @if (isAgentOrAdmin()) {
+          <li><a routerLink="/admin/clients">Clients</a></li>
+          <li><a routerLink="/admin/reservations">Réservations</a></li>
+          <li><a routerLink="/admin/voitures">Voitures</a></li>
+        }
+        @if (isClient()) {
+          <li><a routerLink="/profil">Profil</a></li>
+        }
+        <li>
+          <span>{{ authService.currentUser()?.name }}</span>
+          <button (click)="logout()">Déconnexion</button>
+        </li>
+      }
+
     </ul>
   </nav>
 </header>
