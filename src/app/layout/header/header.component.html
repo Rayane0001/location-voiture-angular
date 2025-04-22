@@ -1,28 +1,25 @@
 <header>
-  <nav>
-    <ul>
-      <li><a routerLink="/">LocationVoitures SAE</a></li>
+  <nav class="header-nav">
+    <div class="nav-left">
+      <a class="site-title" routerLink="/">LocationVoitures SAE</a>
+    </div>
 
+    <div class="nav-right">
       @if (!authService.isAuthenticated()) {
-        <li><a routerLink="/login">Connexion</a></li>
-        <li><a routerLink="/register">Inscription</a></li>
-      }
-
-      @if (authService.isAuthenticated(); as isAuthenticated) {
+        <a routerLink="/login" class="nav-link">Connexion</a>
+        <a routerLink="/register" class="nav-link nav-link-button">Inscription</a> }
+      @if (authService.isAuthenticated()) {
         @if (isAgentOrAdmin()) {
-          <li><a routerLink="/admin/clients">Clients</a></li>
-          <li><a routerLink="/admin/reservations">Réservations</a></li>
-          <li><a routerLink="/admin/voitures">Voitures</a></li>
+          <a routerLink="/admin/clients" class="nav-link">Clients</a>
+          <a routerLink="/admin/reservations" class="nav-link">Réservations</a>
+          <a routerLink="/admin/voitures" class="nav-link">Voitures</a>
         }
         @if (isClient()) {
-          <li><a routerLink="/profil">Profil</a></li>
+          <a routerLink="/profil" class="nav-link">Profil</a>
         }
-        <li>
-          <span>{{ authService.currentUser()?.name }}</span>
-          <button (click)="logout()">Déconnexion</button>
-        </li>
+        <span class="user-name">{{ authService.currentUser()?.name }}</span>
+        <button class="logout-button" (click)="logout()">Déconnexion</button>
       }
-
-    </ul>
+    </div>
   </nav>
 </header>

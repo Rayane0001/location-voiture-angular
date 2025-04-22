@@ -1,1 +1,49 @@
-<p>Page d'accueil</p>
+<div>
+  <h1>Bienvenue chez LocationVoitures SAE</h1>
+  <p>Votre partenaire de confiance pour la location de véhicules.</p>
+</div>
+
+<hr>
+
+<div>
+  <h2>Commencer une réservation</h2>
+  <form [formGroup]="bookingForm" (ngSubmit)="searchAvailability()">
+
+    <div>
+      <label for="departureAgency">Agence de départ :</label>
+      <select id="departureAgency" formControlName="departureAgency">
+        <option value="" disabled>Chargement...</option>
+        @for (agence of agences(); track agence.id) {
+          <option [value]="agence.id">{{ agence.nom }}</option>
+        } @empty {
+          <option value="" disabled>Aucune agence trouvée</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label for="returnAgency">Agence de retour :</label>
+      <select id="returnAgency" formControlName="returnAgency">
+        <option value="" disabled>Chargement...</option>
+        @for (agence of agences(); track agence.id) {
+          <option [value]="agence.id">{{ agence.nom }}</option>
+        } @empty {
+          <option value="" disabled>Aucune agence trouvée</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label for="startDate">Date de début :</label>
+      <input type="date" id="startDate" formControlName="startDate">
+    </div>
+
+    <div>
+      <label for="endDate">Date de fin :</label>
+      <input type="date" id="endDate" formControlName="endDate">
+    </div>
+
+    <button type="submit" [disabled]="bookingForm.invalid">Rechercher les véhicules</button>
+
+  </form>
+</div>

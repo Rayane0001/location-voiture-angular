@@ -12,7 +12,7 @@ import { AuthService } from './services/auth.service';
   styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit {
-  title = 'votre-nom-de-projet';
+  title = 'location-voiture-angular';
   private authService = inject(AuthService);
 
   ngOnInit(): void {
