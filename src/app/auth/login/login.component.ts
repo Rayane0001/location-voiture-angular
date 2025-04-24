@@ -34,7 +34,6 @@ export class LoginComponent implements OnInit {
         error: (err) => {
           console.error('Login failed:', err);
           this.errorMessage = 'Échec de la connexion. Vérifiez vos identifiants.';
-          // TODO: Gérer les différents types d'erreurs de l'API plus finement
         }
       });
     }

@@ -1,7 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { HttpClient } from '@angular/common/http'; // Utilisation directe HttpClient ici
+import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -16,10 +16,9 @@ export class RegisterComponent implements OnInit {
   successMessage: string | null = null;
 
   private fb = inject(FormBuilder);
-  private http = inject(HttpClient); // Inject HttpClient
+  private http = inject(HttpClient);
   private router = inject(Router);
 
-  // TODO: Externaliser l'URL API
   private apiUrl = 'http://localhost:8000/api';
 
   ngOnInit(): void {
@@ -27,12 +26,12 @@ export class RegisterComponent implements OnInit {
       nom: ['', Validators.required],
       prenom: ['', Validators.required],
       adresse: ['', Validators.required],
-      code_postal: ['', Validators.required], // Nom basé sur l'API doc
+      code_postal: ['', Validators.required],
       ville: ['', Validators.required],
       pays: ['', Validators.required],
       telephone: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]]
-      // Ne pas inclure le mot de passe ici, géré par POST /api/clients/{id}/auth selon l'API doc
+      email: ['', [Validators.required, Validators.email]],
+      date_naissance: ['', Validators.required]
     });
   }
 
@@ -41,23 +40,20 @@ export class RegisterComponent implements OnInit {
     this.successMessage = null;
 
     if (this.registerForm.valid) {
-      // Appel à POST /api/clients pour la phase d'identification
       this.http.post<any>(`${this.apiUrl}/clients`, this.registerForm.value).subscribe({
         next: (response) => {
-          console.log('Client créé:', response);
-          // L'API devrait retourner l'ID du client créé
-          const clientId = response?.id; // Adaptez selon la réponse réelle
-          this.successMessage = 'Inscription phase 1 réussie.';
-          // TODO: Gérer la suite (phases conducteur/facturation/auth)
-          // Pour l'instant, on peut rediriger vers login ou une page d'attente
-          // this.router.navigate(['/login']);
-          // Ou vers une page pour compléter le profil si l'API retourne l'ID:
-          // if (clientId) this.router.navigate(['/completer-profil', clientId]);
+          const clientId = response?.client?.id_client;
+          if (clientId) {
+            this.successMessage = 'Client créé avec succès. Veuillez compléter votre profil.';
+            // Redirection vers une page pour compléter infos conducteur + facturation
+            this.router.navigate(['/completer-profil', clientId]);
+          } else {
+            this.errorMessage = 'Client créé mais ID non retourné.';
+          }
         },
         error: (err) => {
           console.error('Registration failed:', err);
-          this.errorMessage = 'Échec de l\'inscription.';
-          // TODO: Afficher des erreurs plus spécifiques basées sur la réponse API
+          this.errorMessage = err?.error?.message || 'Échec de l\'inscription.';
         }
       });
     }
