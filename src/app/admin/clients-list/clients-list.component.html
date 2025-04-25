@@ -1,0 +1,62 @@
+<mat-card>
+  <mat-card-title>Liste des clients</mat-card-title>
+  <mat-card-content>
+    <mat-form-field appearance="outline">
+      <mat-label>Rechercher</mat-label>
+      <input matInput [formControl]="filterControl" placeholder="Nom, prénom, email, téléphone">
+    </mat-form-field>
+
+    <table mat-table [dataSource]="filteredClients" matSort (matSortChange)="sortData($event)">
+      <!-- Nom -->
+      <ng-container matColumnDef="nom">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Nom</th>
+        <td mat-cell *matCellDef="let c">{{ c.nom }}</td>
+      </ng-container>
+
+      <!-- Prénom -->
+      <ng-container matColumnDef="prenom">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Prénom</th>
+        <td mat-cell *matCellDef="let c">{{ c.prenom }}</td>
+      </ng-container>
+
+      <!-- Email -->
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Email</th>
+        <td mat-cell *matCellDef="let c">{{ c.email }}</td>
+      </ng-container>
+
+      <!-- Téléphone -->
+      <ng-container matColumnDef="telephone">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Téléphone</th>
+        <td mat-cell *matCellDef="let c">{{ c.telephone }}</td>
+      </ng-container>
+
+      <!-- Adresse -->
+      <ng-container matColumnDef="adresse">
+        <th mat-header-cell *matHeaderCellDef>Adresse</th>
+        <td mat-cell *matCellDef="let c">{{ c.adresse }}</td>
+      </ng-container>
+
+      <!-- Ville -->
+      <ng-container matColumnDef="ville">
+        <th mat-header-cell *matHeaderCellDef>Ville</th>
+        <td mat-cell *matCellDef="let c">{{ c.ville }}</td>
+      </ng-container>
+
+      <!-- Code postal -->
+      <ng-container matColumnDef="code_postal">
+        <th mat-header-cell *matHeaderCellDef>Code postal</th>
+        <td mat-cell *matCellDef="let c">{{ c.code_postal }}</td>
+      </ng-container>
+
+      <!-- Pays -->
+      <ng-container matColumnDef="pays">
+        <th mat-header-cell *matHeaderCellDef>Pays</th>
+        <td mat-cell *matCellDef="let c">{{ c.pays }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row        *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+  </mat-card-content>
+</mat-card>

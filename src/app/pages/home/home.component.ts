@@ -1,8 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 
-import { AgencyService, Agence } from '../../services/agency.service'; // Import du service et de l'interface
+import { AgencyService, Agence } from '../../services/agency.service';
 
 @Component({
   selector: 'app-home',
@@ -11,36 +10,39 @@ import { AgencyService, Agence } from '../../services/agency.service'; // Import
   templateUrl: './home.component.html'
 })
 export class HomeComponent implements OnInit {
-  private fb = inject(FormBuilder);
-  private router = inject(Router);
-  private agencyService = inject(AgencyService); // Injection du service
+  // Création du formulaire
+  bookingForm: FormGroup = inject(FormBuilder).group({
+    departureAgency: ['', Validators.required],
+    returnAgency:    ['', Validators.required],
+    startDate:       ['', Validators.required],
+    endDate:         ['', Validators.required]
+  });
 
-  bookingForm!: FormGroup;
-  agences = signal<Agence[]>([]); // Utilisation d'un signal pour les agences
+  // Signal interne pour stocker les agences
+  private agencesSignal = signal<Agence[]>([]);
 
-  ngOnInit(): void {
-    this.loadAgences(); // Appel pour charger les agences
-    this.bookingForm = this.fb.group({
-      departureAgency: ['', Validators.required],
-      returnAgency: ['', Validators.required],
-      startDate: ['', Validators.required],
-      endDate: ['', Validators.required]
-    });
+  // Getter exposé pour le *ngFor
+  get agencesList(): Agence[] {
+    return this.agencesSignal();
   }
 
-  loadAgences(): void {
+  private agencyService = inject(AgencyService);
+
+  ngOnInit(): void {
+    this.loadAgences();
+  }
+
+  private loadAgences(): void {
     this.agencyService.getAgences().subscribe({
-      next: (data) => this.agences.set(data),
-      error: (err) => console.error('Erreur chargement agences:', err)
-      // TODO: Gestion d'erreur plus robuste (ex: message utilisateur)
+      next: list => this.agencesSignal.set(list),
+      error: ()   => this.agencesSignal.set([])
     });
   }
 
   searchAvailability(): void {
     if (this.bookingForm.valid) {
-      const formValues = this.bookingForm.value;
-      console.log('Recherche disponibilité avec:', formValues);
-      // TODO: Navigation vers la page de résultats
+      console.log('Recherche disponibilité avec :', this.bookingForm.value);
+      // Ici tu peux router vers la page de résultats
     } else {
       console.error('Formulaire invalide');
     }
