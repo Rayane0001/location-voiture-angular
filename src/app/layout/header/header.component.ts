@@ -18,6 +18,8 @@ export class HeaderComponent {
   isAgentOrAdmin = computed(() => this.isAgent() || this.isAdmin());
 
   logout(): void {
-    this.authService.logout().subscribe();
+    this.authService.logout().subscribe(() => {
+      location.reload();
+    });
   }
 }

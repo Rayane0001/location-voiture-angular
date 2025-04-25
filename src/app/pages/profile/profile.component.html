@@ -1,1 +1,38 @@
-<p>profile works! (Affichage des informations utilisateur ici)</p>
+@if (clientData()) {
+  <div>
+    <h2>Bienvenue, {{ clientData().nom }} {{ clientData().prenom }}</h2>
+    <p><strong>Email :</strong> {{ clientData().user?.email }}</p>
+    <p><strong>Adresse :</strong> {{ clientData().adresse }}, {{ clientData().ville }} ({{ clientData().code_postal }})</p>
+    <p><strong>Téléphone :</strong> {{ clientData().telephone }}</p>
+    <h3>Conducteur associé</h3>
+    @if (clientData().conducteur) {
+      <div>
+        <p><strong>Nom :</strong> {{ clientData().conducteur.nom }}</p>
+        <p><strong>Prénom :</strong> {{ clientData().conducteur.prenom }}</p>
+        <p><strong>Date de naissance :</strong> {{ clientData().conducteur.date_naissance }}</p>
+      </div>
+    }
+    <h3>Facturation</h3>
+    @if (clientData().facturation) {
+      <div>
+        <p><strong>Méthode :</strong> {{ clientData().facturation.methode }}</p>
+        <p><strong>IBAN :</strong> {{ clientData().facturation.iban }}</p>
+      </div>
+    }
+    <h3>Réservations</h3>
+    <ul>
+      @for (r of clientData().reservations; track r) {
+        <li>
+          Voiture : {{ r.voiture.marque }} {{ r.voiture.modele }} - du {{ r.date_debut }} au {{ r.date_fin }}
+        </li>
+      }
+    </ul>
+    <!-- Formulaire de modification des infos client (pas User !) -->
+    <button>Modifier mes infos</button>
+  </div>
+} @else {
+  <h2>Profil utilisateur</h2>
+  <p><strong>Nom :</strong> {{ clientData()?.name }}</p>
+  <p><strong>Email :</strong> {{ clientData()?.email }}</p>
+}
+

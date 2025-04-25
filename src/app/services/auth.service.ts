@@ -27,7 +27,6 @@ export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
 
-  // TODO: Externaliser dans les fichiers environment.ts
   private apiUrl = 'http://localhost:8000/api';
 
   private readonly authTokenKey = 'authToken';
