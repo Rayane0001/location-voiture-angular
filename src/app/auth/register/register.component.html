@@ -1,0 +1,48 @@
+<h2>Inscription (Phase 1: Identification)</h2>
+
+<form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+  <div>
+    <label for="nom">Nom :</label>
+    <input type="text" id="nom" formControlName="nom" required>
+  </div>
+  <div>
+    <label for="prenom">Prénom :</label>
+    <input type="text" id="prenom" formControlName="prenom" required>
+  </div>
+  <div class="form-group">
+    <label for="date_naissance">Date de naissance</label>
+    <input type="date" id="date_naissance" formControlName="date_naissance" class="form-control" />
+  </div>
+  <div>
+    <label for="email">Email :</label>
+    <input type="email" id="email" formControlName="email" required>
+  </div>
+  <div>
+    <label for="telephone">Téléphone :</label>
+    <input type="tel" id="telephone" formControlName="telephone" required>
+  </div>
+  <div>
+    <label for="adresse">Adresse :</label>
+    <input type="text" id="adresse" formControlName="adresse" required>
+  </div>
+  <div>
+    <label for="code_postal">Code Postal :</label>
+    <input type="text" id="code_postal" formControlName="code_postal" required>
+  </div>
+  <div>
+    <label for="ville">Ville :</label>
+    <input type="text" id="ville" formControlName="ville" required>
+  </div>
+  <div>
+    <label for="pays">Pays :</label>
+    <input type="text" id="pays" formControlName="pays" required>
+  </div>
+  @if (errorMessage) {
+    <p style="color: red;">{{ errorMessage }}</p>
+  }
+  @if (successMessage) {
+    <p style="color: green;">{{ successMessage }}</p>
+  }
+
+  <button type="submit" [disabled]="registerForm.invalid">S'inscrire</button>
+</form>
