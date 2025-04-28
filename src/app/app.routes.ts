@@ -10,6 +10,8 @@ import { ContactComponent } from './pages/contact/contact.component';
 import { LegalNoticeComponent } from './pages/legal/legal-notice.component';
 import { authGuard } from './guards/auth.guard';
 
+import { ClientDetailsComponent } from './admin/client-details/client-details.component';
+
 export const routes: Routes = [
   // Front-office
   { path: '', component: HomeComponent },
@@ -23,9 +25,10 @@ export const routes: Routes = [
   { path: 'profil', component: ProfileComponent, canActivate: [authGuard] },
 
   // Espace admin/agent (protégé)
-  { path: 'admin/clients',      component: AdminDashboardComponent, canActivate: [authGuard] },
+  { path: 'admin/clients', component: AdminDashboardComponent, canActivate: [authGuard] },
+  { path: 'admin/clients/:id', component: ClientDetailsComponent, canActivate: [authGuard] }, // <-- AJOUT
   { path: 'admin/reservations', component: AdminDashboardComponent, canActivate: [authGuard] },
-  { path: 'admin/voitures',     component: AdminDashboardComponent, canActivate: [authGuard] },
+  { path: 'admin/voitures', component: AdminDashboardComponent, canActivate: [authGuard] },
 
   // Wildcard : redirige tout ce qui ne matche pas
   { path: '**', redirectTo: '' }

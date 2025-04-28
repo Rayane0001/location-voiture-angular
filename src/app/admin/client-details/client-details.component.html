@@ -1,0 +1,34 @@
+<ng-container *ngIf="client as c; else loading">
+  <h1>Détails du client #{{ c.id_client }}</h1>
+
+  <dl>
+    <dt>Nom</dt>
+    <dd>{{ c.nom }}</dd>
+
+    <dt>Prénom</dt>
+    <dd>{{ c.prenom }}</dd>
+
+    <dt>Téléphone</dt>
+    <dd>{{ c.telephone }}</dd>
+
+    <dt>Date de naissance</dt>
+    <dd>{{ c.date_naissance || '—' }}</dd>
+
+    <dt>Numéro de permis</dt>
+    <dd>{{ c.num_permis || '—' }}</dd>
+
+    <dt>Adresse de facturation</dt>
+    <dd>
+      {{ c.adresse_facturation || '—' }}<br/>
+      {{ c.code_postal_facturation || '' }} {{ c.ville_facturation || '' }}<br/>
+      {{ c.pays_facturation || '' }}
+    </dd>
+
+    <dt>Email de contact</dt>
+    <dd>{{ c.email_contact || '—' }}</dd>
+  </dl>
+</ng-container>
+
+<ng-template #loading>
+  <p>Chargement des informations du client…</p>
+</ng-template>
