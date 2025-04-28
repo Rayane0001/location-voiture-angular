@@ -52,4 +52,11 @@ export class ClientService {
       .get<{ client: Client }>(`${this.apiUrl}/clients/${id}`)
       .pipe(map(response => response.client));
   }
+
+  /** Mise à jour d’un client existant */
+  updateClient(id: number, data: Partial<Client>): Observable<Client> {
+    return this.http
+      .put<{ client: Client }>(`${this.apiUrl}/clients/${id}`, data)
+      .pipe(map(res => res.client));
+  }
 }

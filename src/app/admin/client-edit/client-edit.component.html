@@ -1,0 +1,51 @@
+<div *ngIf="client as c; else loading">
+  <h1>Modifier le client #{{ c.id_client }}</h1>
+
+  <form [formGroup]="clientForm" (ngSubmit)="onSubmit()">
+
+    <label>Nom</label>
+    <input formControlName="nom" />
+
+    <label>Prénom</label>
+    <input formControlName="prenom" />
+
+    <label>Téléphone</label>
+    <input formControlName="telephone" />
+
+    <label>Date de naissance</label>
+    <input type="date" formControlName="date_naissance" />
+
+    <label>Numéro de permis</label>
+    <input formControlName="num_permis" />
+
+    <label>Date délivrance permis</label>
+    <input type="date" formControlName="date_permis" />
+
+    <label>Pays délivrance permis</label>
+    <input formControlName="pays_permis" />
+
+    <h3>Facturation (si différente)</h3>
+    <label>Adresse facturation</label>
+    <input formControlName="adresse_facturation" />
+
+    <label>Code postal facturation</label>
+    <input formControlName="code_postal_facturation" />
+
+    <label>Ville facturation</label>
+    <input formControlName="ville_facturation" />
+
+    <label>Pays facturation</label>
+    <input formControlName="pays_facturation" />
+
+    <label>Email de contact</label>
+    <input formControlName="email_contact" type="email" />
+
+    <button type="submit" [disabled]="clientForm.invalid">
+      Enregistrer
+    </button>
+  </form>
+</div>
+
+<ng-template #loading>
+  <p>Chargement des données…</p>
+</ng-template>
