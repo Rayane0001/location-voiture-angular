@@ -98,13 +98,13 @@ export class AuthService {
   me(): Observable<User> {
     const meUrl = `${this.apiUrl}/me`;
     const headers = this.getAuthHeaders();
+
     if (!this.currentToken()) {
       return throwError(() => new Error('No token found.'));
     }
+
     return this.http.get<User>(meUrl, { headers }).pipe(
-      tap(user => {
-        this.currentUser.set(user);
-      }),
+      tap(user => this.currentUser.set(user)),
       catchError(this.handleError.bind(this))
     );
   }
@@ -144,14 +144,11 @@ export class AuthService {
   checkAuthStatus(): Observable<User | null> {
     const token = this.currentToken();
     if (token) {
-      return this.me().pipe(
-        catchError(() => {
-          this.performLogoutCleanup();
-          return of(null);
-        })
-      );
+      // Pour l'instant, tant qu'on n'a pas /api/me, on fait simple :
+      return of(this.currentUser());
     } else {
       return of(null);
     }
   }
+
 }

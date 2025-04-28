@@ -1,82 +1,37 @@
 <mat-card>
   <mat-card-title>Créer un client</mat-card-title>
   <mat-card-content>
-    <form [formGroup]="clientForm">
-      <mat-horizontal-stepper linear #stepper>
+    <form [formGroup]="clientForm" (ngSubmit)="submit()">
 
-        <!-- Étape 1 : client -->
-        <mat-step [stepControl]="infoClient">
-          <ng-template matStepLabel>Informations client</ng-template>
-          <div [formGroup]="infoClient">
-            <mat-form-field class="full-width">
-              <mat-label>Nom</mat-label>
-              <input matInput formControlName="nom">
-            </mat-form-field>
-            <!-- ajoute les autres champs de infoClient ici -->
-          </div>
-          <button mat-button matStepperNext (click)="onStep1Next(stepper)"
-                  [disabled]="infoClient.invalid">
-            Suivant
-          </button>
-        </mat-step>
+      @for (f of fields; track f) {
+        <div class="grid-2cols">
+          <mat-form-field class="full-width">
+            <mat-label>{{ f.label }}</mat-label>
+            <input
+              matInput
+              [type]="f.type || 'text'"
+              [formControlName]="f.name"
+              [max]="f.type==='date' ? today : null"
+              />
+            @for (err of getErrors(f.name); track err) {
+              <mat-error>
+                {{ err }}
+              </mat-error>
+            }
+          </mat-form-field>
+        </div>
+      }
 
-        <!-- Étape 2 : permis -->
-        <mat-step [stepControl]="infoPermis">
-          <ng-template matStepLabel>Permis</ng-template>
-          <div [formGroup]="infoPermis">
-            <mat-form-field class="full-width">
-              <mat-label>Date de naissance</mat-label>
-              <input matInput [matDatepicker]="picker1" formControlName="date_naissance">
-              <mat-datepicker-toggle matSuffix [for]="picker1"></mat-datepicker-toggle>
-              <mat-datepicker #picker1></mat-datepicker>
-            </mat-form-field>
-            <!-- ajoute les autres champs de infoPermis ici -->
-          </div>
-          <button mat-button matStepperPrevious>Précédent</button>
-          <button mat-button matStepperNext (click)="onStep2Next(stepper)"
-                  [disabled]="infoPermis.invalid">
-            Suivant
-          </button>
-        </mat-step>
-
-        <!-- Étape 3 : facturation -->
-        <mat-step [stepControl]="infoFacturation">
-          <ng-template matStepLabel>Facturation</ng-template>
-          <div [formGroup]="infoFacturation">
-            <mat-form-field class="full-width">
-              <mat-label>Adresse de facturation</mat-label>
-              <input matInput formControlName="adresse_facturation">
-            </mat-form-field>
-            <!-- ajoute les autres champs de infoFacturation ici -->
-          </div>
-          <button mat-button matStepperPrevious>Précédent</button>
-          <button mat-button (click)="onStep3Next(stepper)">
-            Suivant
-          </button>
-        </mat-step>
-
-        <!-- Étape 4 : utilisateur (optionnel) -->
-        <mat-step [stepControl]="infoUser">
-          <ng-template matStepLabel>Créer un utilisateur</ng-template>
-          <div [formGroup]="infoUser">
-            <mat-form-field class="full-width">
-              <mat-label>Email</mat-label>
-              <input matInput formControlName="user_email" type="email">
-            </mat-form-field>
-            <mat-form-field class="full-width">
-              <mat-label>Mot de passe</mat-label>
-              <input matInput formControlName="password" type="password">
-            </mat-form-field>
-            <mat-form-field class="full-width">
-              <mat-label>Confirmer mot de passe</mat-label>
-              <input matInput formControlName="confirm_password" type="password">
-            </mat-form-field>
-          </div>
-          <button mat-button matStepperPrevious>Précédent</button>
-          <button mat-button (click)="submitForm()">Créer le client</button>
-        </mat-step>
-
-      </mat-horizontal-stepper>
+      <div class="actions">
+        <button
+          mat-raised-button
+          color="primary"
+          type="submit"
+          [disabled]="clientForm.invalid"
+          >
+          Créer le client
+        </button>
+      </div>
     </form>
   </mat-card-content>
 </mat-card>

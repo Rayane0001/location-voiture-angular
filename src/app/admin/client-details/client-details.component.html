@@ -1,34 +1,27 @@
-<ng-container *ngIf="client as c; else loading">
-  <h1>Détails du client #{{ c.id_client }}</h1>
-
-  <dl>
-    <dt>Nom</dt>
-    <dd>{{ c.nom }}</dd>
-
-    <dt>Prénom</dt>
-    <dd>{{ c.prenom }}</dd>
-
-    <dt>Téléphone</dt>
-    <dd>{{ c.telephone }}</dd>
-
-    <dt>Date de naissance</dt>
-    <dd>{{ c.date_naissance || '—' }}</dd>
-
-    <dt>Numéro de permis</dt>
-    <dd>{{ c.num_permis || '—' }}</dd>
-
-    <dt>Adresse de facturation</dt>
-    <dd>
-      {{ c.adresse_facturation || '—' }}<br/>
-      {{ c.code_postal_facturation || '' }} {{ c.ville_facturation || '' }}<br/>
-      {{ c.pays_facturation || '' }}
-    </dd>
-
-    <dt>Email de contact</dt>
-    <dd>{{ c.email_contact || '—' }}</dd>
-  </dl>
-</ng-container>
-
-<ng-template #loading>
+@if (client) {
+  <div>
+    <h1>Détails du client #{{ client.id_client }}</h1>
+    <dl>
+      <dt>Nom</dt>
+      <dd>{{ client.nom }}</dd>
+      <dt>Prénom</dt>
+      <dd>{{ client.prenom }}</dd>
+      <dt>Téléphone</dt>
+      <dd>{{ client.telephone || '—' }}</dd>
+      <dt>Date de naissance</dt>
+      <dd>{{ client.date_naissance || '—' }}</dd>
+      <dt>Numéro de permis</dt>
+      <dd>{{ client.num_permis || '—' }}</dd>
+      <dt>Adresse de facturation</dt>
+      <dd>
+        {{ client.adresse_facturation || '—' }}<br />
+        {{ client.code_postal_facturation || '' }} {{ client.ville_facturation || '' }}<br />
+        {{ client.pays_facturation || '' }}
+      </dd>
+      <dt>Email de contact</dt>
+      <dd>{{ client.email_contact || '—' }}</dd>
+    </dl>
+  </div>
+} @else {
   <p>Chargement des informations du client…</p>
-</ng-template>
+}
