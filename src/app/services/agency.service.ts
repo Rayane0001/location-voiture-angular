@@ -1,12 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
-// TODO: Déplacer potentiellement dans un fichier d'interfaces partagé
 export interface Agence {
-  id: number;
-  nom: string; // Assumer que l'API retourne au moins 'id' et 'nom'
-  // Ajoutez d'autres champs retournés par l'API si nécessaire
+  id_agence: number;
+  nom: string;
+  adresse?: string;
+  ville?: string;
+  code_postal?: string;
 }
 
 @Injectable({
@@ -14,11 +15,12 @@ export interface Agence {
 })
 export class AgencyService {
   private http = inject(HttpClient);
-
-  // TODO: Externaliser dans les fichiers environment.ts
   private apiUrl = 'http://localhost:8000/api';
 
   getAgences(): Observable<Agence[]> {
-    return this.http.get<Agence[]>(`${this.apiUrl}/agences`);
+    // On récupère { message: string, agences: Agence[] }
+    return this.http
+      .get<{ agences: Agence[] }>(`${this.apiUrl}/agences`)
+      .pipe(map(response => response.agences));
   }
 }
