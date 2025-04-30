@@ -1,40 +1,46 @@
+export interface Client {
+  id_client: number;
+  nom: string;
+  prenom: string;
+  email_contact: string;
+  telephone: string;
+  adresse: string;
+  code_postal: string;
+  ville: string;
+  pays: string;
+}
+
+export interface Voiture {
+  id_voiture: number;
+  modele: string;
+  categorie: {
+    id_categorie: number;
+    nom: string;
+    tarif_journalier_base: number;
+  };
+}
+
+export interface Option {
+  id_option: number;
+  nom: string;
+  tarif_journalier: number;
+}
+
+export interface Garantie {
+  id_garantie: number;
+  nom: string;
+  tarif_journalier: number;
+}
+
 export interface Reservation {
   id_location: number;
-  date_debut: string;    // ISO date string
-  date_fin: string;      // ISO date string
+  date_debut: string;
+  date_fin: string;
+  statut_location: string;
+  montant_total_estime: number;
 
-  // Relations chargées via with(...)
-  agenceDepart: {
-    id_agence: number;
-    nom: string;
-    // …autres champs si besoin
-  };
-  agenceRetour: {
-    id_agence: number;
-    nom: string;
-  };
-  voiture: {
-    id_voiture: number;
-    modele: string;       // ou champ adéquat
-    categorie: {
-      id_categorie: number;
-      nom: string;
-    };
-  };
-  garantie: {
-    id_garantie: number;
-    montant: number;       // ou tarif_…
-  };
-  options: Array<{
-    id_option: number;
-    nom: string;
-    tarif_journalier: number;
-  }>;
-  client: {
-    id_client: number;
-    nom: string;
-    prenom: string;
-    email_contact: string;
-    telephone: string;
-  };
+  client: Client;
+  voiture: Voiture;
+  options?: Option[];
+  garantie?: Garantie;
 }

@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  padding: var(--spacing-md);
+}
+
+mat-card {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+mat-card-header {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+mat-card-subtitle {
+  font-weight: 400;
+}
+
+.section {
+  margin-top: var(--spacing-lg);
+}
+
+.section h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+}
+
+button {
+  margin-top: var(--spacing-md);
+}
