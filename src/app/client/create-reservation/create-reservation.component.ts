@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { MatCardModule } from '@angular/material/card';
 import { MatStepperModule } from '@angular/material/stepper';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -16,7 +16,6 @@ import { Router } from '@angular/router';
   selector: 'app-create-reservation',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     MatCardModule,
     MatStepperModule,
@@ -27,7 +26,7 @@ import { Router } from '@angular/router';
     MatNativeDateModule,
     MatButtonModule,
     MatCheckboxModule
-  ],
+],
   templateUrl: './create-reservation.component.html',
 })
 export class CreateReservationComponent implements OnInit {

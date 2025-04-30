@@ -11,9 +11,11 @@
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Agence</mat-label>
             <mat-select formControlName="agence">
-              <mat-option *ngFor="let a of agences" [value]="a.id">
-                {{ a.nom }}
-              </mat-option>
+              @for (a of agences; track a) {
+                <mat-option [value]="a.id">
+                  {{ a.nom }}
+                </mat-option>
+              }
             </mat-select>
           </mat-form-field>
           <div>
@@ -52,9 +54,11 @@
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Véhicule</mat-label>
             <mat-select formControlName="vehicule">
-              <mat-option *ngFor="let v of vehicules" [value]="v.id">
-                {{ v.nom }}
-              </mat-option>
+              @for (v of vehicules; track v) {
+                <mat-option [value]="v.id">
+                  {{ v.nom }}
+                </mat-option>
+              }
             </mat-select>
           </mat-form-field>
           <div>

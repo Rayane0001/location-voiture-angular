@@ -1,0 +1,34 @@
+<mat-card class="delete-card">
+  <mat-card-title>
+    <mat-icon aria-hidden="true">delete</mat-icon>
+    Annuler la réservation
+  </mat-card-title>
+
+  <mat-card-content>
+    <p>
+      Réservation #{{ reservationId }} :
+      du <strong>{{ reservation?.date_debut | date:'longDate' }}</strong>
+      au <strong>{{ reservation?.date_fin   | date:'longDate' }}</strong>.<br/>
+      Client :
+      <strong>
+        {{ reservation?.client?.prenom }}
+        {{ reservation?.client?.nom }}
+      </strong>.
+    </p>
+
+    <button
+      mat-raised-button
+      color="warn"
+      (click)="onDelete()"
+      [disabled]="!canDelete"
+      >
+      Supprimer la réservation
+    </button>
+
+    @if (!canDelete) {
+      <p class="info">
+        Cette réservation ne peut plus être annulée (date de début dépassée).
+      </p>
+    }
+  </mat-card-content>
+</mat-card>

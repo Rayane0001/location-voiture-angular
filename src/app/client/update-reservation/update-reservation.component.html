@@ -10,9 +10,11 @@
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Agence</mat-label>
             <mat-select formControlName="agence" [disabled]="!isEditable">
-              <mat-option *ngFor="let a of agences" [value]="a.id">
-                {{ a.nom }}
-              </mat-option>
+              @for (a of agences; track a) {
+                <mat-option [value]="a.id">
+                  {{ a.nom }}
+                </mat-option>
+              }
             </mat-select>
           </mat-form-field>
           <div class="actions">
@@ -51,9 +53,11 @@
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Véhicule</mat-label>
             <mat-select formControlName="vehicule" [disabled]="!isEditable">
-              <mat-option *ngFor="let v of vehicules" [value]="v.id">
-                {{ v.nom }}
-              </mat-option>
+              @for (v of vehicules; track v) {
+                <mat-option [value]="v.id">
+                  {{ v.nom }}
+                </mat-option>
+              }
             </mat-select>
           </mat-form-field>
           <div class="actions">
@@ -119,7 +123,7 @@
               color="primary"
               type="submit"
               [disabled]="reservationForm.invalid"
-            >
+              >
               Valider les changements
             </button>
           </div>
@@ -127,9 +131,11 @@
 
       </mat-horizontal-stepper>
 
-      <p *ngIf="!isEditable" class="warning">
-        Impossible de modifier : la date de début est déjà passée.
-      </p>
+      @if (!isEditable) {
+        <p class="warning">
+          Impossible de modifier : la date de début est déjà passée.
+        </p>
+      }
     </form>
   </mat-card-content>
 </mat-card>

@@ -5,7 +5,7 @@ import {
   Validators,
   ReactiveFormsModule
 } from '@angular/forms';
-import { CommonModule }            from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatCardModule }           from '@angular/material/card';
 import { MatStepperModule }        from '@angular/material/stepper';
@@ -23,7 +23,6 @@ import { Reservation }             from '../../models/reservation.model'; // à 
   selector: 'app-update-reservation',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     MatCardModule,
     MatStepperModule,
@@ -34,7 +33,7 @@ import { Reservation }             from '../../models/reservation.model'; // à 
     MatNativeDateModule,
     MatButtonModule,
     MatCheckboxModule
-  ],
+],
   templateUrl: './update-reservation.component.html',
   styleUrls: ['./update-reservation.component.scss']
 })
