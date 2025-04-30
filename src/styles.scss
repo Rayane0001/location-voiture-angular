@@ -181,3 +181,7 @@ hr {
   background-color: var(--border-color);
   margin: var(--spacing-lg) 0;
 }
+
+::ng-deep .mat-horizontal-stepper-header .mat-step-icon {
+  display: none !important;
+}

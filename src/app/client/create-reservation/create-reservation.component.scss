@@ -1,0 +1,35 @@
+/* Corrige uniquement le style du calendrier Angular Material */
+
+/* Force un fond blanc opaque pour la pop-up du calendrier */
+:host ::ng-deep .mat-datepicker-content {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2) !important;
+  border-radius: 6px !important;
+}
+
+/* Règle la couleur du texte dans le calendrier (jours, mois, etc.) */
+:host ::ng-deep .mat-calendar-body,
+:host ::ng-deep .mat-calendar-body-cell-content,
+:host ::ng-deep .mat-calendar-period-button,
+:host ::ng-deep .mat-calendar-arrow {
+  color: #000000 !important;
+}
+
+/* Fond des boutons de navigation (ex: flèches gauche/droite) */
+:host ::ng-deep .mat-calendar-previous-button,
+:host ::ng-deep .mat-calendar-next-button {
+  color: #000000 !important;
+}
+
+/* Supprime toute transparence */
+:host ::ng-deep .cdk-overlay-pane {
+  background-color: transparent !important;
+}
+
+/* Corrige également les éléments survolés et sélectionnés */
+:host ::ng-deep .mat-calendar-body-selected,
+:host ::ng-deep .mat-calendar-body-active {
+  background-color: #1976d2 !important;
+  color: #ffffff !important;
+}
