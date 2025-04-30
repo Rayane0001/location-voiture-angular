@@ -1,0 +1,82 @@
+<div class="filters">
+  <mat-form-field appearance="outline">
+    <mat-label>Client</mat-label>
+    <input matInput [formControl]="clientFilter" placeholder="Nom ou prénom">
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Agence</mat-label>
+    <input matInput type="number" [formControl]="agenceFilter" placeholder="ID agence">
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Voiture</mat-label>
+    <input matInput type="number" [formControl]="voitureFilter" placeholder="ID voiture">
+  </mat-form-field>
+</div>
+
+<table mat-table [dataSource]="reservations" matSort (matSortChange)="sortData($any($event))">
+  <!-- Date début -->
+  <ng-container matColumnDef="date_debut">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header>Début</th>
+    <td mat-cell *matCellDef="let r">{{ r.date_debut | date:'shortDate' }}</td>
+  </ng-container>
+
+  <!-- Date fin -->
+  <ng-container matColumnDef="date_fin">
+    <th mat-header-cell *matHeaderCellDef>Fin</th>
+    <td mat-cell *matCellDef="let r">{{ r.date_fin | date:'shortDate' }}</td>
+  </ng-container>
+
+  <!-- Véhicule -->
+  <ng-container matColumnDef="vehicule">
+    <th mat-header-cell *matHeaderCellDef>Véhicule</th>
+    <td mat-cell *matCellDef="let r">{{ r.voiture.categorie.nom }} {{ r.voiture.modele || '' }}</td>
+  </ng-container>
+
+  <!-- Client -->
+  <ng-container matColumnDef="client">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header>Client</th>
+    <td mat-cell *matCellDef="let r">
+      {{ r.client.prenom }} {{ r.client.nom }}<br/>
+      <small>{{ r.client.email_contact }} | {{ r.client.telephone }}</small>
+    </td>
+  </ng-container>
+
+  <!-- Statut -->
+  <ng-container matColumnDef="statut">
+    <th mat-header-cell *matHeaderCellDef>État</th>
+    <td mat-cell *matCellDef="let r">{{ r.statut_location || '—' }}</td>
+  </ng-container>
+
+  <!-- Facture -->
+  <ng-container matColumnDef="facture">
+    <th mat-header-cell *matHeaderCellDef>Facture</th>
+    <td mat-cell *matCellDef="let r">
+      <button mat-icon-button (click)="downloadInvoice(r.id_location)">
+        <mat-icon>download</mat-icon>
+      </button>
+    </td>
+  </ng-container>
+
+  <!-- Retrait -->
+  <ng-container matColumnDef="retrait">
+    <th mat-header-cell *matHeaderCellDef>Retrait</th>
+    <td mat-cell *matCellDef="let r">
+      <button mat-icon-button (click)="viewRetrait(r.id_location)">
+        <mat-icon>directions_car</mat-icon>
+      </button>
+    </td>
+  </ng-container>
+
+  <!-- Retour -->
+  <ng-container matColumnDef="retour">
+    <th mat-header-cell *matHeaderCellDef>Retour</th>
+    <td mat-cell *matCellDef="let r">
+      <button mat-icon-button (click)="viewRetour(r.id_location)">
+        <mat-icon>keyboard_return</mat-icon>
+      </button>
+    </td>
+  </ng-container>
+
+  <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+  <tr mat-row        *matRowDef="let row; columns: displayedColumns;"></tr>
+</table>

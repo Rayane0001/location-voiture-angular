@@ -26,4 +26,14 @@ export class ReservationService {
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.base}/${id}`);
   }
+
+  /** Récupère toutes les réservations, avec filtres facultatifs */
+  getAll(filters?: { client?: string; agence?: number; voiture?: number; }): Observable<Reservation[]> {
+    const params: any = {};
+    if (filters?.client)  params.nom_prenom = filters.client;
+    if (filters?.agence)  params.agence_id = filters.agence;
+    if (filters?.voiture) params.voiture_id = filters.voiture;
+    return this.http.get<{ reservations: Reservation[] }>(this.base, { params })
+      .pipe(map(resp => resp.reservations));
+  }
 }
