@@ -1,0 +1,48 @@
+<h1>Gestion des réservations</h1>
+
+<div class="actions">
+  @if (mode === 'list') {
+    <button mat-raised-button color="primary"
+      (click)="startCreation()">
+      Nouvelle réservation
+    </button>
+  }
+  @if (mode !== 'list') {
+    <button mat-raised-button
+      (click)="backToList()">
+      Retour à la liste
+    </button>
+  }
+</div>
+
+<!-- MODE LISTE -->
+@if (mode === 'list') {
+  <app-reservations-list
+    (viewReservation)="viewReservation($event)"
+    (editReservation)="editReservation($event)"
+    (deleteReservation)="deleteReservation($event)">
+  </app-reservations-list>
+}
+
+<!-- MODE CRÉATION -->
+@if (mode === 'create') {
+  <section class="reservation-container container">
+    <h2>Commencez votre réservation</h2>
+    <app-create-reservation (ngSubmit)="onSaved()"></app-create-reservation>
+  </section>
+}
+
+<!-- MODE CONSULTATION -->
+@if (mode === 'view' && selectedId !== null) {
+  <app-reservation-details
+    [id]="selectedId">
+  </app-reservation-details>
+}
+
+<!-- MODE ÉDITION -->
+@if (mode === 'edit' && selectedId !== null) {
+  <app-update-reservation
+    [reservationId]="selectedId"
+    (ngSubmit)="onSaved()">
+  </app-update-reservation>
+}

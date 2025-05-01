@@ -1,18 +1,17 @@
-// src/app/client/reservations-list/reservations-list.component.ts
-
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule }    from '@angular/forms';
-import { CommonModule }                       from '@angular/common';
-import { MatTableModule }                     from '@angular/material/table';
-import { MatSortModule, Sort }                from '@angular/material/sort';
-import { MatFormFieldModule }                 from '@angular/material/form-field';
-import { MatInputModule }                     from '@angular/material/input';
-import { MatSelectModule }                    from '@angular/material/select';
-import { MatButtonModule }                    from '@angular/material/button';
-import { MatIconModule }                      from '@angular/material/icon';
+import { Component, OnInit, inject, EventEmitter, Output, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { MatTableModule } from '@angular/material/table';
+import { MatSortModule, Sort } from '@angular/material/sort';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { Router } from '@angular/router';
 
 import { ReservationService } from '../../services/reservation.service';
-import { Reservation }        from '../../models/reservation.model';
+import { Reservation } from '../../models/reservation.model';
 
 @Component({
   selector: 'app-reservations-list',
@@ -32,18 +31,23 @@ import { Reservation }        from '../../models/reservation.model';
   styleUrls: ['./reservations-list.component.scss']
 })
 export class ReservationsListComponent implements OnInit {
-  private svc = inject(ReservationService);
+  @Output() viewReservation   = new EventEmitter<number>();
+  @Output() editReservation   = new EventEmitter<number>();
+  @Output() deleteReservation = new EventEmitter<number>();
 
-  // données et signaux
+  private svc    = inject(ReservationService);
+  private router = inject(Router);
+
+  // Données et signaux
   reservationsSignal = signal<Reservation[]>([]);
   get reservations() { return this.reservationsSignal(); }
 
-  // filtres
+  // Filtres
   clientFilter  = new FormControl('');
   agenceFilter  = new FormControl('');
   voitureFilter = new FormControl('');
 
-  // configuration du tableau
+  // Colonnes (ordre et clés **exactes**)
   displayedColumns = [
     'date_debut',
     'date_fin',
@@ -52,33 +56,23 @@ export class ReservationsListComponent implements OnInit {
     'statut',
     'facture',
     'retrait',
-    'retour'
+    'retour',
+    'actions'
   ];
 
   ngOnInit() {
-    // 1) charger tout au départ
     this.load();
-
-    // 2) réagir aux filtres
     this.clientFilter.valueChanges.subscribe(() => this.load());
     this.agenceFilter.valueChanges.subscribe(() => this.load());
     this.voitureFilter.valueChanges.subscribe(() => this.load());
   }
 
   private load() {
-    // on transforme client null/'' en undefined
-    const clientVal = this.clientFilter.value;
-    const clientFilter =
-      typeof clientVal === 'string' && clientVal.trim() !== ''
-        ? clientVal.trim()
-        : undefined;
-
     const f = {
-      client:  clientFilter,
+      client:  Number(this.clientFilter.value)  || undefined,
       agence:  Number(this.agenceFilter.value)  || undefined,
       voiture: Number(this.voitureFilter.value) || undefined
     };
-
     this.svc.getAll(f).subscribe(res => this.reservationsSignal.set(res));
   }
 
@@ -87,31 +81,27 @@ export class ReservationsListComponent implements OnInit {
     const data = [...this.reservations];
     data.sort((a, b) => {
       let aKey: any, bKey: any;
-      switch (sort.active) {
-        case 'date_debut':
-          aKey = new Date(a.date_debut).getTime();
-          bKey = new Date(b.date_debut).getTime();
-          break;
-        case 'client':
-          aKey = (a.client.nom + ' ' + a.client.prenom).toLowerCase();
-          bKey = (b.client.nom + ' ' + b.client.prenom).toLowerCase();
-          break;
-        default:
-          return 0;
+      if (sort.active === 'date_debut') {
+        aKey = new Date(a.date_debut).getTime();
+        bKey = new Date(b.date_debut).getTime();
+      } else if (sort.active === 'client') {
+        aKey = (a.client.nom + ' ' + a.client.prenom).toLowerCase();
+        bKey = (b.client.nom + ' ' + b.client.prenom).toLowerCase();
+      } else {
+        return 0;
       }
       return (aKey < bKey ? -1 : 1) * (sort.direction === 'asc' ? 1 : -1);
     });
     this.reservationsSignal.set(data);
   }
 
-  // liens d’action
+  onView(id: number)   { this.viewReservation.emit(id); }
+  onEdit(id: number)   { this.editReservation.emit(id); }
+  onDelete(id: number) { this.deleteReservation.emit(id); }
+
   downloadInvoice(id: number) {
     window.open(`http://localhost:8000/api/reservations/${id}/invoice`, '_blank');
   }
-  viewRetrait(id: number) {
-    // TODO: implémenter la navigation vers le composant de retrait
-  }
-  viewRetour(id: number) {
-    // TODO: implémenter la navigation vers le composant de retour
-  }
+  viewRetrait(id: number) { this.router.navigate(['/admin/reservations', id, 'retrait']); }
+  viewRetour(id: number)  { this.router.navigate(['/admin/reservations', id, 'retour']); }
 }

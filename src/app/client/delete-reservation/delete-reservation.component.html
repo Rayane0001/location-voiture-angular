@@ -7,13 +7,9 @@
   <mat-card-content>
     <p>
       Réservation #{{ reservationId }} :
-      du <strong>{{ reservation?.date_debut | date:'longDate' }}</strong>
-      au <strong>{{ reservation?.date_fin   | date:'longDate' }}</strong>.<br/>
-      Client :
-      <strong>
-        {{ reservation?.client?.prenom }}
-        {{ reservation?.client?.nom }}
-      </strong>.
+      du <strong>{{ reservation.date_debut | date:'longDate' }}</strong>
+      au <strong>{{ reservation.date_fin   | date:'longDate' }}</strong>.<br/>
+      Client : <strong>{{ reservation.client.prenom }} {{ reservation.client.nom }}</strong>.
     </p>
 
     <button

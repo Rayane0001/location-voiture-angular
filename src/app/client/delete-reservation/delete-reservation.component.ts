@@ -4,8 +4,9 @@ import { CommonModule }                from '@angular/common';
 import { MatButtonModule }             from '@angular/material/button';
 import { MatIconModule }               from '@angular/material/icon';
 import { MatCardModule }               from '@angular/material/card';
-import { ReservationService }          from '../../services/reservation.service';
-import { Reservation }                 from '../../models/reservation.model';
+
+import { ReservationService } from '../../services/reservation.service';
+import { Reservation }        from '../../models/reservation.model';
 
 @Component({
   selector: 'app-delete-reservation',
@@ -29,14 +30,11 @@ export class DeleteReservationComponent implements OnInit {
   private svc    = inject(ReservationService);
 
   ngOnInit() {
-    // 1) Récupérer l'ID depuis l'URL
     this.reservationId = Number(this.route.snapshot.paramMap.get('id'));
-
-    // 2) Charger la réservation pour vérifier date_debut
     this.svc.getById(this.reservationId).subscribe({
       next: (r: Reservation) => {
         this.reservation = r;
-        // on compare date_debut (string ISO) avec aujourd'hui
+        // on compare date_debut (string ISO)
         this.canDelete = new Date(r.date_debut) > new Date();
       },
       error: err => {
@@ -49,21 +47,15 @@ export class DeleteReservationComponent implements OnInit {
   onDelete() {
     if (!this.canDelete) return;
 
-    const start = new Date(this.reservation.date_debut).toLocaleDateString();
-    const end   = new Date(this.reservation.date_fin).toLocaleDateString();
-
     const confirmed = window.confirm(
-      `Vous êtes sur le point de supprimer la réservation #${this.reservationId} ` +
-      `du ${start} au ${end}. Cette opération annulera la facture associée.\n` +
-      `Confirmez-vous la suppression ?`
+      `Vous êtes sur le point de supprimer la réservation #${this.reservationId} `
+      + `du ${new Date(this.reservation.date_debut).toLocaleDateString()}.`
+      + ` Cette opération annulera la facture associée.\nConfirmez-vous ?`
     );
     if (!confirmed) return;
 
     this.svc.delete(this.reservationId).subscribe({
-      next: () => {
-        // Redirection vers la liste des réservations ou l'accueil
-        this.router.navigate(['/reservations']);
-      },
+      next: () => this.router.navigate(['/client/reservations']),
       error: err => {
         console.error('Erreur lors de la suppression', err);
         alert('La suppression a échoué. Veuillez réessayer.');

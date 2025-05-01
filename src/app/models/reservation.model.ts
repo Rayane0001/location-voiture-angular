@@ -13,12 +13,14 @@ export interface Client {
 export interface Voiture {
   id_voiture: number;
   modele: string;
+  marque?: string;
   categorie: {
     id_categorie: number;
     nom: string;
     tarif_journalier_base: number;
   };
 }
+
 
 export interface Option {
   id_option: number;

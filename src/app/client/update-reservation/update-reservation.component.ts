@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, Input } from '@angular/core'; // ← Ajout de Input
 import {
   FormBuilder,
   FormGroup,
@@ -17,7 +17,7 @@ import { MatNativeDateModule }     from '@angular/material/core';
 import { MatButtonModule }         from '@angular/material/button';
 import { MatCheckboxModule }       from '@angular/material/checkbox';
 import { ReservationService }      from '../../services/reservation.service';
-import { Reservation }             from '../../models/reservation.model'; // à créer/synchroniser
+import { Reservation }             from '../../models/reservation.model';
 
 @Component({
   selector: 'app-update-reservation',
@@ -38,8 +38,8 @@ import { Reservation }             from '../../models/reservation.model'; // à 
   styleUrls: ['./update-reservation.component.scss']
 })
 export class UpdateReservationComponent implements OnInit {
+  @Input() reservationId!: number;
   reservationForm!: FormGroup;
-  reservationId!: number;
   isEditable = true;
 
   // listes statiques ou à remplacer par appels API
@@ -79,7 +79,7 @@ export class UpdateReservationComponent implements OnInit {
     this.svc.getById(this.reservationId).subscribe({
       next: (r: Reservation) => {
         this.patchForm(r);
-        if (new Date(r.dateDebut) < new Date()) {
+        if (new Date(r.date_debut) < new Date()) {
           this.isEditable = false;
           this.reservationForm.disable();
         }
@@ -89,19 +89,24 @@ export class UpdateReservationComponent implements OnInit {
   }
 
   private patchForm(r: Reservation) {
+    const options = Array.isArray(r.options) ? r.options : [];
+
     this.reservationForm.patchValue({
-      agence:               r.agenceId,
-      dateDebut:            new Date(r.dateDebut),
-      dateFin:              new Date(r.dateFin),
-      vehicule:             r.vehiculeId,
-      garantie:             r.garantie,
-      gps:                  r.options.gps,
-      siegeBebe:            r.options.siegeBebe,
-      conducteurAdditionnel:r.options.conducteurAdditionnel,
-      nom:                  r.client.nom,
-      prenom:               r.client.prenom,
-      email:                r.client.email,
-      telephone:            r.client.telephone
+      agence:                r.voiture?.categorie?.id_categorie, // ou une autre logique si besoin
+      dateDebut:             new Date(r.date_debut),
+      dateFin:               new Date(r.date_fin),
+      vehicule:              r.voiture?.id_voiture,
+      garantie:              r.garantie?.id_garantie ?? '',
+
+      // Options booléennes
+      gps:                   options.some(o => o.nom.toLowerCase() === 'gps'),
+      siegeBebe:             options.some(o => o.nom.toLowerCase() === 'siege_bebe'),
+      conducteurAdditionnel: options.some(o => o.nom.toLowerCase() === 'conducteur_additionnel'),
+
+      nom:                   r.client?.nom || '',
+      prenom:                r.client?.prenom || '',
+      email:                 r.client?.email_contact || '',
+      telephone:             r.client?.telephone || ''
     });
   }
 
