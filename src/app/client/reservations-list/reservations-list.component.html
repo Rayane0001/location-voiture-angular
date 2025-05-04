@@ -1,15 +1,27 @@
+<!-- src/app/client/reservations-list/reservations-list.component.html -->
 <div class="filters">
   <mat-form-field appearance="outline">
     <mat-label>Client</mat-label>
-    <input matInput [formControl]="clientFilter" placeholder="Nom ou prénom">
+    <input
+      matInput
+      [formControl]="clientFilter"
+      placeholder="ID client ou nom/prénom" />
   </mat-form-field>
   <mat-form-field appearance="outline">
     <mat-label>Agence</mat-label>
-    <input matInput type="number" [formControl]="agenceFilter" placeholder="ID agence">
+    <input
+      matInput
+      type="number"
+      [formControl]="agenceFilter"
+      placeholder="ID agence" />
   </mat-form-field>
   <mat-form-field appearance="outline">
     <mat-label>Voiture</mat-label>
-    <input matInput type="number" [formControl]="voitureFilter" placeholder="ID voiture">
+    <input
+      matInput
+      type="number"
+      [formControl]="voitureFilter"
+      placeholder="ID voiture" />
   </mat-form-field>
 </div>
 
@@ -31,23 +43,23 @@
   <ng-container matColumnDef="vehicule">
     <th mat-header-cell *matHeaderCellDef>Véhicule</th>
     <td mat-cell *matCellDef="let r">
-      {{ r.voiture?.categorie?.nom || '' }} {{ r.voiture?.modele || '' }}
+      {{ r.voiture?.categorie?.nom }} {{ r.voiture?.modele }}
     </td>
   </ng-container>
 
-  <!-- Client -->
+  <!-- Client (nom + email + tel) -->
   <ng-container matColumnDef="client">
     <th mat-header-cell *matHeaderCellDef mat-sort-header>Client</th>
     <td mat-cell *matCellDef="let r">
-      {{ r.client?.prenom }} {{ r.client?.nom }}<br/>
-      <small>{{ r.client?.email_contact }} | {{ r.client?.telephone }}</small>
+      <div>{{ r.client?.prenom }} {{ r.client?.nom }}</div>
+      <div class="small">{{ r.client?.email_contact }} • {{ r.client?.telephone }}</div>
     </td>
   </ng-container>
 
   <!-- Statut -->
   <ng-container matColumnDef="statut">
     <th mat-header-cell *matHeaderCellDef>État</th>
-    <td mat-cell *matCellDef="let r">{{ r.statut_location || '—' }}</td>
+    <td mat-cell *matCellDef="let r">{{ r.statut }}</td>
   </ng-container>
 
   <!-- Facture -->
@@ -60,13 +72,17 @@
     </td>
   </ng-container>
 
-  <!-- Retrait -->
+  <!-- Retrait (si existant) -->
   <ng-container matColumnDef="retrait">
     <th mat-header-cell *matHeaderCellDef>Retrait</th>
     <td mat-cell *matCellDef="let r">
-      <button mat-icon-button (click)="viewRetrait(r.id_location)">
+      <button
+        *ngIf="r.retrait"
+        mat-icon-button
+        (click)="viewRetrait(r.id_location)">
         <mat-icon>directions_car</mat-icon>
       </button>
+      <span *ngIf="!r.retrait" class="small">—</span>
     </td>
   </ng-container>
 
@@ -74,9 +90,21 @@
   <ng-container matColumnDef="retour">
     <th mat-header-cell *matHeaderCellDef>Retour</th>
     <td mat-cell *matCellDef="let r">
-      <button mat-icon-button (click)="viewRetour(r.id_location)">
+      <button
+        *ngIf="r.statut==='EN_COURS'"
+        mat-icon-button
+        (click)="openRetourForm(r.id_location)">
         <mat-icon>keyboard_return</mat-icon>
       </button>
+      <button
+        *ngIf="r.statut==='TERMINEE' && r.retour"
+        mat-icon-button
+        (click)="viewRetour(r.id_location)">
+        <mat-icon>visibility</mat-icon>
+      </button>
+      <span
+        *ngIf="r.statut!=='EN_COURS' && !(r.statut==='TERMINEE'&&r.retour)"
+        class="small">—</span>
     </td>
   </ng-container>
 
@@ -98,5 +126,5 @@
 
   <!-- Header & Rows -->
   <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-  <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  <tr mat-row        *matRowDef="let row; columns: displayedColumns;"></tr>
 </table>

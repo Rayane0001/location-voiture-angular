@@ -1,22 +1,22 @@
 <h1>Gestion des réservations</h1>
 
 <div class="actions">
-  @if (mode === 'list') {
-    <button mat-raised-button color="primary"
-      (click)="startCreation()">
+  <!-- mode liste -->
+  @if (mode==='list') {
+    <button mat-raised-button color="primary" (click)="startCreation()">
       Nouvelle réservation
     </button>
   }
-  @if (mode !== 'list') {
-    <button mat-raised-button
-      (click)="backToList()">
+  <!-- tout autre mode -->
+  @if (mode!=='list') {
+    <button mat-raised-button (click)="backToList()">
       Retour à la liste
     </button>
   }
 </div>
 
 <!-- MODE LISTE -->
-@if (mode === 'list') {
+@if (mode==='list') {
   <app-reservations-list
     (viewReservation)="viewReservation($event)"
     (editReservation)="editReservation($event)"
@@ -25,24 +25,52 @@
 }
 
 <!-- MODE CRÉATION -->
-@if (mode === 'create') {
+@if (mode==='create') {
   <section class="reservation-container container">
-    <h2>Commencez votre réservation</h2>
-    <app-create-reservation (ngSubmit)="onSaved()"></app-create-reservation>
+    <h2>Créer une réservation</h2>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Client</mat-label>
+      <mat-select [(ngModel)]="selectedClientId" name="clientSelect">
+        @for (c of clients; track c) {
+          <mat-option [value]="c.id_client">
+            {{ c.prenom }} {{ c.nom }} ({{ c.email_contact }})
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (selectedClientId !== null) {
+      <app-create-reservation
+        [clientId]="selectedClientId"
+        (saved)="onSaved()">
+      </app-create-reservation>
+    }
+    @if (selectedClientId===null) {
+      <p class="info">
+        Veuillez sélectionner un client pour commencer.
+      </p>
+    }
   </section>
 }
 
 <!-- MODE CONSULTATION -->
-@if (mode === 'view' && selectedId !== null) {
+@if (mode==='view' && selectedId!==null) {
   <app-reservation-details
     [id]="selectedId">
   </app-reservation-details>
 }
 
 <!-- MODE ÉDITION -->
-@if (mode === 'edit' && selectedId !== null) {
+@if (mode==='edit' && selectedId!==null) {
   <app-update-reservation
     [reservationId]="selectedId"
-    (ngSubmit)="onSaved()">
+    (reservationSaved)="onSaved()">
   </app-update-reservation>
+}
+
+<!-- MODE SUPPRESSION -->
+@if (mode === 'delete' && selectedId !== null) {
+  <app-delete-reservation
+    [reservationId]="selectedId"
+    (saved)="onSaved()">
+  </app-delete-reservation>
 }

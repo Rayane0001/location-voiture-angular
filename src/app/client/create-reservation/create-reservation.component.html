@@ -2,11 +2,10 @@
   <mat-card-title>Créer une réservation</mat-card-title>
   <mat-card-content>
     <form [formGroup]="reservationForm" (ngSubmit)="onSubmit()">
-
       <mat-horizontal-stepper linear #stepper>
 
         <!-- 1. Agence -->
-        <mat-step [stepControl]="reservationForm.controls['agence']">
+        <mat-step [stepControl]="reservationForm.get('agence')!">
           <ng-template matStepLabel>Agence</ng-template>
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Agence</mat-label>
@@ -18,15 +17,13 @@
               }
             </mat-select>
           </mat-form-field>
-          <div>
-            <button mat-button matStepperNext [disabled]="reservationForm.controls['agence'].invalid">
-              Suivant
-            </button>
-          </div>
+          <button type="button" mat-button matStepperNext [disabled]="reservationForm.get('agence')!.invalid">
+            Suivant
+          </button>
         </mat-step>
 
         <!-- 2. Période -->
-        <mat-step [stepControl]="reservationForm.controls['dateDebut']">
+        <mat-step [stepControl]="reservationForm.get('dateDebut')!">
           <ng-template matStepLabel>Période</ng-template>
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Date début</mat-label>
@@ -40,86 +37,60 @@
             <mat-datepicker-toggle matSuffix [for]="dp2"></mat-datepicker-toggle>
             <mat-datepicker #dp2></mat-datepicker>
           </mat-form-field>
-          <div>
-            <button mat-button matStepperPrevious>Précédent</button>
-            <button mat-button matStepperNext [disabled]="reservationForm.controls['dateFin'].invalid">
-              Suivant
-            </button>
-          </div>
+          <button type="button" mat-button matStepperPrevious>Précédent</button>
+          <button type="button" mat-button matStepperNext [disabled]="reservationForm.get('dateFin')!.invalid">
+            Suivant
+          </button>
         </mat-step>
 
         <!-- 3. Véhicule -->
-        <mat-step [stepControl]="reservationForm.controls['vehicule']">
+        <mat-step [stepControl]="reservationForm.get('vehicule')!">
           <ng-template matStepLabel>Véhicule</ng-template>
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Véhicule</mat-label>
             <mat-select formControlName="vehicule">
-              @for (v of vehicules; track v) {
-                <mat-option [value]="v.id">
-                  {{ v.nom }}
+              @for (v of voitures; track v) {
+                <mat-option [value]="v.id_voiture">
+                  {{ v.marque }} {{ v.modele }} ({{ v.immatriculation }})
                 </mat-option>
               }
             </mat-select>
           </mat-form-field>
-          <div>
-            <button mat-button matStepperPrevious>Précédent</button>
-            <button mat-button matStepperNext [disabled]="reservationForm.controls['vehicule'].invalid">
-              Suivant
-            </button>
-          </div>
+          <button type="button" mat-button matStepperPrevious>Précédent</button>
+          <button type="button" mat-button matStepperNext [disabled]="reservationForm.get('vehicule')!.invalid">
+            Suivant
+          </button>
         </mat-step>
 
         <!-- 4. Garantie -->
-        <mat-step [stepControl]="reservationForm.controls['garantie']">
-          <ng-template matStepLabel>Garantie (€)</ng-template>
+        <mat-step [stepControl]="reservationForm.get('garantie')!">
+          <ng-template matStepLabel>Garantie</ng-template>
           <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Montant</mat-label>
-            <input matInput type="number" formControlName="garantie" />
+            <mat-label>Garantie</mat-label>
+            <mat-select formControlName="garantie">
+              @for (g of garanties; track g) {
+                <mat-option [value]="g.id_garantie">
+                  {{ g.nom }} ({{ g.tarif_journalier }} €/j)
+                </mat-option>
+              }
+            </mat-select>
           </mat-form-field>
-          <div>
-            <button mat-button matStepperPrevious>Précédent</button>
-            <button mat-button matStepperNext [disabled]="reservationForm.controls['garantie'].invalid">
-              Suivant
-            </button>
-          </div>
+          <button type="button" mat-button matStepperPrevious>Précédent</button>
+          <button type="button" mat-button matStepperNext [disabled]="reservationForm.get('garantie')!.invalid">
+            Suivant
+          </button>
         </mat-step>
 
-        <!-- 5. Options (pas de validation) -->
+        <!-- 5. Options & Validation -->
         <mat-step>
           <ng-template matStepLabel>Options</ng-template>
-          <mat-checkbox formControlName="gps">GPS</mat-checkbox><br />
-          <mat-checkbox formControlName="siegeBebe">Siège bébé</mat-checkbox><br />
-          <mat-checkbox formControlName="conducteurAdditionnel">
-            Conducteur additionnel
-          </mat-checkbox><br />
-          <div>
-            <button mat-button matStepperPrevious>Précédent</button>
-            <button mat-button matStepperNext>Suivant</button>
-          </div>
-        </mat-step>
-
-        <!-- 6. Infos client -->
-        <mat-step [stepControl]="reservationForm.controls['nom']">
-          <ng-template matStepLabel>Client</ng-template>
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Nom</mat-label>
-            <input matInput formControlName="nom" />
-          </mat-form-field>
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Prénom</mat-label>
-            <input matInput formControlName="prenom" />
-          </mat-form-field>
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Email</mat-label>
-            <input matInput type="email" formControlName="email" />
-          </mat-form-field>
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Téléphone</mat-label>
-            <input matInput formControlName="telephone" />
-          </mat-form-field>
-          <div>
-            <button mat-button matStepperPrevious>Précédent</button>
-            <button mat-raised-button color="primary" type="submit" [disabled]="reservationForm.invalid">
+          <mat-checkbox formControlName="gps">GPS</mat-checkbox><br/>
+          <mat-checkbox formControlName="siegeBebe">Siège bébé</mat-checkbox><br/>
+          <mat-checkbox formControlName="conducteurAdditionnel">Conducteur additionnel</mat-checkbox>
+          <div class="actions">
+            <button type="button" mat-button matStepperPrevious>Précédent</button>
+            <button mat-raised-button color="primary" type="submit"
+                    [disabled]="reservationForm.invalid || clientId == null">
               Valider la réservation
             </button>
           </div>

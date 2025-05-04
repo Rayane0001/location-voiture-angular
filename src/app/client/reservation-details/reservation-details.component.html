@@ -1,4 +1,10 @@
-@if (reservation) {
+<!-- Affichage tant que la réservation est en cours de chargement -->
+@if (loading) {
+  <p>Chargement des détails de la réservation…</p>
+}
+
+<!-- Détails une fois chargés -->
+@if (!loading && reservation) {
   <mat-card>
     <mat-card-header>
       <mat-card-title>
@@ -14,27 +20,31 @@
       <section class="section">
         <h3><mat-icon>directions_car</mat-icon> Véhicule</h3>
         <p>
-          {{ reservation.voiture.categorie.nom }}
-          {{ reservation.voiture.modele || '' }}
+          {{ reservation.voiture?.categorie?.nom || '—' }}
+          {{ reservation.voiture?.modele || '' }}
         </p>
       </section>
       <!-- Client -->
       <section class="section">
         <h3><mat-icon>person</mat-icon> Client</h3>
         <p>
-          {{ reservation.client.prenom }}
-          {{ reservation.client.nom }}
+          {{ reservation.client?.prenom || '' }}
+          {{ reservation.client?.nom    || '' }}
         </p>
-        <p>
-          {{ reservation.client.email_contact }} |
-          {{ reservation.client.telephone }}
-        </p>
-        <p>
-          {{ reservation.client.adresse }},
-          {{ reservation.client.code_postal }}
-          {{ reservation.client.ville }},
-          {{ reservation.client.pays }}
-        </p>
+        @if (reservation.client) {
+          <p>
+            {{ reservation.client.email_contact }} |
+            {{ reservation.client.telephone }}
+          </p>
+        }
+        @if (reservation.client) {
+          <p>
+            {{ reservation.client.adresse }},
+            {{ reservation.client.code_postal }}
+            {{ reservation.client.ville }},
+            {{ reservation.client.pays }}
+          </p>
+        }
       </section>
       <!-- Options -->
       @if (reservation.options?.length) {
@@ -43,7 +53,7 @@
           <mat-list>
             @for (opt of reservation.options; track opt) {
               <mat-list-item>
-                {{ opt.nom }} ({{ opt.tarif_journalier }} €/jour)
+                {{ opt.nom }} ({{ opt.tarif_journalier }} €/jour)
               </mat-list-item>
             }
           </mat-list>
@@ -55,21 +65,22 @@
           <h3><mat-icon>security</mat-icon> Garantie</h3>
           <p>
             {{ reservation.garantie.nom || 'Dépôt' }} :
-            {{ reservation.garantie.tarif_journalier }} €
+            {{ reservation.garantie.tarif_journalier }} €
           </p>
         </section>
       }
       <!-- Statut & Facture -->
       <section class="section">
         <h3><mat-icon>info</mat-icon> État & Facture</h3>
-        <p>Statut : <strong>{{ reservation.statut_location }}</strong></p>
+        <p>
+          Statut :
+          <strong>{{ reservation.statut }}</strong>
+        </p>
         <button mat-raised-button color="primary" (click)="downloadInvoice()">
-          <mat-icon>download</mat-icon> Télécharger la facture
+          <mat-icon>download</mat-icon>
+          Télécharger la facture
         </button>
       </section>
     </mat-card-content>
   </mat-card>
-} @else {
-  <p>Chargement des détails de la réservation…</p>
 }
-
