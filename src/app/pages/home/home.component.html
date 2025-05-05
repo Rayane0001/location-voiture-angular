@@ -1,64 +1,37 @@
-<div>
-  <h1>Bienvenue chez LocationVoitures SAE</h1>
-  <p>Votre partenaire de confiance pour la location de véhicules.</p>
-</div>
+<main class="home-page">
 
-<hr />
-
-<div>
-  <h2>Commencer une réservation</h2>
-  <form [formGroup]="bookingForm" (ngSubmit)="searchAvailability()">
-
-    <div>
-      <label for="departureAgency">Agence de départ :</label>
-      <select id="departureAgency" formControlName="departureAgency">
-        <option value="" disabled>Choisissez une agence</option>
-
-        @for (agence of agencesList; track agence) {
-          <option [value]="agence.id_agence">
-            {{ agence.nom }}
-          </option>
-        }
-
-        @if (agencesList.length === 0) {
-          <option value="" disabled>
-            Aucune agence trouvée
-          </option>
-        }
-      </select>
+  <!-- Hero avec image plein écran -->
+  <section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content container">
+      <h1>LocationVoitures SAE</h1>
+      <p>Votre liberté commence ici. Louez un véhicule en quelques clics, profitez d’un service sur-mesure.</p>
+      <a class="btn-primary" routerLink="/client/create-reservation">
+        Je réserve maintenant
+      </a>
     </div>
+  </section>
 
-    <div>
-      <label for="returnAgency">Agence de retour :</label>
-      <select id="returnAgency" formControlName="returnAgency">
-        <option value="" disabled>Choisissez une agence</option>
-
-        @for (agence of agencesList; track agence) {
-          <option [value]="agence.id_agence">
-            {{ agence.nom }}
-          </option>
-        }
-
-        @if (agencesList.length === 0) {
-          <option value="" disabled>
-            Aucune agence trouvée
-          </option>
-        }
-      </select>
+  <!-- Brève présentation -->
+  <section class="features container">
+    <div class="feature">
+      <h2>Large choix de véhicules</h2>
+      <p>Des citadines compactes aux suv familiaux, trouvez le modèle qui vous convient.</p>
     </div>
-
-    <div>
-      <label for="startDate">Date de début :</label>
-      <input type="date" id="startDate" formControlName="startDate" />
+    <div class="feature">
+      <h2>Tarifs transparents</h2>
+      <p>Toutes nos offres sont affichées sans frais cachés, pour une réservation en toute confiance.</p>
     </div>
-
-    <div>
-      <label for="endDate">Date de fin :</label>
-      <input type="date" id="endDate" formControlName="endDate" />
+    <div class="feature">
+      <h2>Agences partout en France</h2>
+      <p>Récupérez et déposez votre voiture dans plus de 50 agences partenaires.</p>
     </div>
+  </section>
 
-    <button type="submit" [disabled]="bookingForm.invalid">
-      Rechercher les véhicules
-    </button>
-  </form>
-</div>
+  <!-- Formulaire de réservation multi-étapes -->
+  <section class="reservation-container container">
+    <h2>Commencez votre réservation</h2>
+    <app-create-reservation></app-create-reservation>
+  </section>
+
+</main>

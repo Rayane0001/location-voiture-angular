@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import {map, Observable} from 'rxjs';
 
 export interface Client {
   id_client: number;
@@ -44,6 +44,12 @@ export class ClientService {
 
   updateClient(id: number, data: Partial<Client>): Observable<{ client: Client }> {
     return this.http.put<{ client: Client }>(`${this.apiUrl}/${id}`, data);
+  }
+
+  getClientByUserId(userId: number): Observable<Client | undefined> {
+    return this.getAllClients().pipe(
+      map(res => res.clients.find(c => c.id_user === userId))
+    );
   }
 
   deleteClient(id: number): Observable<{ message: string }> {

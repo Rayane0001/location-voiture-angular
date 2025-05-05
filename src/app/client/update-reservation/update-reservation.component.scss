@@ -1,0 +1,23 @@
+:host { display: block; padding: var(--spacing-md); }
+
+mat-card {
+  max-width: 800px;
+  margin: var(--spacing-lg) auto;
+  overflow: visible;
+}
+
+.full-width { width: 100%; }
+
+/* Grille simple */
+.actions {
+  margin-top: var(--spacing-md);
+  display: flex;
+  gap: var(--spacing-sm);
+  justify-content: flex-end;
+}
+
+.warning {
+  color: var(--warning-color);
+  margin-top: var(--spacing-md);
+  font-weight: bold;
+}

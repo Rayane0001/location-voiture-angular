@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  padding: var(--spacing-md);
+}
+.filters {
+  display: flex;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+  margin-bottom: var(--spacing-md);
+}
+.filters mat-form-field {
+  flex: 1 1 200px;
+}
+table {
+  width: 100%;
+}
+td, th {
+  vertical-align: middle;
+}
