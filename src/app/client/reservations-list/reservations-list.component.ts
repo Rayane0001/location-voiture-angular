@@ -1,4 +1,5 @@
 // src/app/client/reservations-list/reservations-list.component.ts
+
 import { Component, OnInit, Output, EventEmitter, inject } from '@angular/core';
 import { FormControl, ReactiveFormsModule }           from '@angular/forms';
 import { CommonModule }                               from '@angular/common';
@@ -13,6 +14,7 @@ import { Router, RouterModule }                       from '@angular/router';
 
 import { ReservationService }                         from '../../services/reservation.service';
 import { Reservation }                                from '../../models/reservation.model';
+import { AgencyService, Agence }                      from '../../services/agency.service';
 
 @Component({
   selector: 'app-reservations-list',
@@ -37,13 +39,17 @@ export class ReservationsListComponent implements OnInit {
   @Output() editReservation   = new EventEmitter<number>();
   @Output() deleteReservation = new EventEmitter<number>();
 
-  private svc    = inject(ReservationService);
-  private router = inject(Router);
+  private reservationSvc = inject(ReservationService);
+  private agencySvc      = inject(AgencyService);
+  private router         = inject(Router);
 
+  // données
   reservations: Reservation[] = [];
+  agences: Agence[] = [];
 
+  // filtres
   clientFilter  = new FormControl('');
-  agenceFilter  = new FormControl('');
+  agenceFilter  = new FormControl<number | null>(null);
   voitureFilter = new FormControl('');
 
   displayedColumns = [
@@ -59,6 +65,13 @@ export class ReservationsListComponent implements OnInit {
   ];
 
   ngOnInit() {
+    // 1) charger la liste des agences pour le select
+    this.agencySvc.getAgences().subscribe({
+      next: list => this.agences = list,
+      error: err => console.error('Impossible de charger les agences', err)
+    });
+
+    // 2) chargement initial + rechargement à chaque modification de filtre
     this.load();
     this.clientFilter.valueChanges.subscribe(() => this.load());
     this.agenceFilter.valueChanges.subscribe(() => this.load());
@@ -66,12 +79,17 @@ export class ReservationsListComponent implements OnInit {
   }
 
   private load() {
-    const f = {
-      client:  Number(this.clientFilter.value)  || undefined,
-      agence:  Number(this.agenceFilter.value)  || undefined,
-      voiture: Number(this.voitureFilter.value) || undefined
-    };
-    this.svc.getAll(f).subscribe({
+    const f: { client?: number; agence?: number } = {};
+    const c = this.clientFilter.value?.trim();
+    if (c) {
+      // si c'est un nombre on l'utilise comme ID, sinon on pourrait étendre à un filtrage côté client
+      const n = Number(c);
+      if (!isNaN(n)) f.client = n;
+    }
+    if (this.agenceFilter.value != null) {
+      f.agence = this.agenceFilter.value;
+    }
+    this.reservationSvc.getAll(f).subscribe({
       next: data => this.reservations = data,
       error: err  => console.error('Impossible de charger les réservations', err)
     });
@@ -86,8 +104,8 @@ export class ReservationsListComponent implements OnInit {
         aKey = new Date(a.date_debut).getTime();
         bKey = new Date(b.date_debut).getTime();
       } else if (sort.active === 'client') {
-        const aName = ((a.client?.nom ?? '') + ' ' + (a.client?.prenom ?? '')).toLowerCase();
-        const bName = ((b.client?.nom ?? '') + ' ' + (b.client?.prenom ?? '')).toLowerCase();
+        const aName = `${a.client?.nom ?? ''} ${a.client?.prenom ?? ''}`.toLowerCase();
+        const bName = `${b.client?.nom ?? ''} ${b.client?.prenom ?? ''}`.toLowerCase();
         aKey = aName;
         bKey = bName;
       } else {
@@ -133,7 +151,7 @@ export class ReservationsListComponent implements OnInit {
       etat_interieur: etatInterieur,
       commentaire
     };
-    this.svc.postRetour(id, payload).subscribe({
+    this.reservationSvc.postRetour(id, payload).subscribe({
       next: resp => {
         alert(resp.message);
         if (resp.pdf_link) window.open(resp.pdf_link, '_blank');
