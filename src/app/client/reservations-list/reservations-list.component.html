@@ -1,10 +1,9 @@
+<!-- src/app/client/reservations-list/reservations-list.component.html -->
+
 <div class="filters">
   <mat-form-field appearance="outline">
     <mat-label>Client</mat-label>
-    <input
-      matInput
-      [formControl]="clientFilter"
-      placeholder="Nom ou prénom" />
+    <input matInput [formControl]="clientFilter" placeholder="Nom ou prénom" />
   </mat-form-field>
 
   <mat-form-field appearance="outline">
@@ -21,14 +20,11 @@
 
   <mat-form-field appearance="outline">
     <mat-label>Voiture</mat-label>
-    <input
-      matInput
-      [formControl]="voitureFilter"
-      placeholder="Catégorie ou modèle" />
+    <input matInput [formControl]="voitureFilter" placeholder="Catégorie ou modèle" />
   </mat-form-field>
 </div>
 
-<table mat-table [dataSource]="reservations" matSort (matSortChange)="sortData($any($event))">
+<table mat-table [dataSource]="reservations" matSort (matSortChange)="sortData($event)">
 
   <!-- Date début -->
   <ng-container matColumnDef="date_debut">
@@ -77,12 +73,17 @@
   <ng-container matColumnDef="retrait">
     <th mat-header-cell *matHeaderCellDef>Retrait</th>
     <td mat-cell *matCellDef="let r">
-      @if (r.retrait) {
-        <button mat-icon-button (click)="viewRetrait(r.id_location)">
+      @if (r.statut==='EN_COURS' && !r.retrait) {
+        <button mat-icon-button (click)="startRetrait(r.id_location)">
           <mat-icon>directions_car</mat-icon>
         </button>
       }
-      @if (!r.retrait) {
+      @if (r.retrait) {
+        <button mat-icon-button (click)="viewRetrait(r.id_location)">
+          <mat-icon>visibility</mat-icon>
+        </button>
+      }
+      @if (r.statut!=='EN_COURS' && !r.retrait) {
         <span class="small">—</span>
       }
     </td>
@@ -92,17 +93,17 @@
   <ng-container matColumnDef="retour">
     <th mat-header-cell *matHeaderCellDef>Retour</th>
     <td mat-cell *matCellDef="let r">
-      @if (r.statut==='EN_COURS') {
-        <button mat-icon-button (click)="openRetourForm(r.id_location)">
+      @if (r.statut==='EN_COURS' && r.retrait && !r.retour) {
+        <button mat-icon-button (click)="goToReturn(r.id_location)">
           <mat-icon>keyboard_return</mat-icon>
         </button>
       }
-      @if (r.statut==='TERMINEE' && r.retour) {
+      @if (r.retour) {
         <button mat-icon-button (click)="viewRetour(r.id_location)">
           <mat-icon>visibility</mat-icon>
         </button>
       }
-      @if (r.statut!=='EN_COURS' && !(r.statut==='TERMINEE' && r.retour)) {
+      @if ((r.statut!=='EN_COURS' || !r.retrait) && !r.retour) {
         <span class="small">—</span>
       }
     </td>
@@ -124,6 +125,7 @@
     </td>
   </ng-container>
 
+  <!-- Header and Row definitions -->
   <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
   <tr mat-row        *matRowDef="let row; columns: displayedColumns;"></tr>
 </table>

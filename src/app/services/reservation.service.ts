@@ -5,7 +5,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-import { Reservation } from '../models/reservation.model';
+import {Reservation, RetraitPayload, RetraitResponse} from '../models/reservation.model';
 
 interface DetailResponse {
   message: string;
@@ -111,4 +111,13 @@ export class ReservationService {
       data
     );
   }
+
+  /** Enregistre le retrait du véhicule */
+  withdraw(id: number, data: RetraitPayload): Observable<RetraitResponse> {
+    return this.http.post<RetraitResponse>(
+      `${this.base}/${id}/retrait`,
+      data
+    );
+  }
+
 }

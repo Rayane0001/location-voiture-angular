@@ -101,3 +101,47 @@ export interface RetourResponse {
   message: string;
   pdf_link: string;
 }
+
+export interface Retrait {
+  id_retrait: number;
+  id_location: number;
+  date_heure_retrait: string;
+  kilometrage_depart: number;
+  niveau_carburant_depart: number;
+  etat_exterieur?: string;
+  etat_interieur?: string;
+  etat_general_depart: string;
+  observations_depart?: string;
+  id_user: number;
+}
+
+export interface RetraitPayload {
+  date_retrait: string;
+  id_voiture: number;
+  kilometrage: number;
+  niveau_essence: number;
+  etat_exterieur?: string;
+  etat_interieur?: string;
+  etat_general_depart: string;
+  commentaire?: string;
+}
+
+export interface RetraitResponse {
+  message: string;
+  retrait: Retrait;
+}
+
+// payload envoyé par le composant de retour
+export interface RetourPayload {
+  date_retour:    string;
+  kilometrage:    number;
+  niveau_essence: number;
+  etat_exterieur: string;
+  etat_interieur: string;
+  commentaire?:    string;
+}
+
+// réponse renvoyée par POST /reservations/:id/retour
+export interface RetourResponse {
+  message: string;
+}

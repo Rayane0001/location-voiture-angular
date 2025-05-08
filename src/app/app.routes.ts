@@ -1,3 +1,5 @@
+// src/app/app.routes.ts
+
 import { Routes } from '@angular/router';
 
 import { HomeComponent }             from './pages/home/home.component';
@@ -23,6 +25,9 @@ import { ReservationDetailsComponent }  from './client/reservation-details/reser
 import { UpdateReservationComponent }   from './client/update-reservation/update-reservation.component';
 import { DeleteReservationComponent }   from './client/delete-reservation/delete-reservation.component';
 
+import { WithdrawComponent } from './agent/withdraw/withdraw.component';
+import { ReturnComponent } from './agent/return/return.component';
+
 export const routes: Routes = [
   // pages publiques
   { path: '',                 component: HomeComponent },
@@ -47,22 +52,9 @@ export const routes: Routes = [
     component: ReservationsAdminComponent,
     canActivate: [authGuard]
   },
-  // Détail / édition / suppression délégués par le wrapper
-  {
-    path: 'admin/reservations/:id',
-    component: ReservationsAdminComponent,
-    canActivate: [authGuard]
-  },
-  {
-    path: 'admin/reservations/:id/edit',
-    component: ReservationsAdminComponent,
-    canActivate: [authGuard]
-  },
-  {
-    path: 'admin/reservations/:id/delete',
-    component: ReservationsAdminComponent,
-    canActivate: [authGuard]
-  },
+  { path: 'admin/reservations/:id',      component: ReservationsAdminComponent, canActivate: [authGuard] },
+  { path: 'admin/reservations/:id/edit', component: ReservationsAdminComponent, canActivate: [authGuard] },
+  { path: 'admin/reservations/:id/delete', component: ReservationsAdminComponent, canActivate: [authGuard] },
 
   // Client connecté > gestion de ses réservations (wrapper)
   {
@@ -70,26 +62,27 @@ export const routes: Routes = [
     component: ReservationsClientComponent,
     canActivate: [authGuard]
   },
+  { path: 'client/reservations/create', component: ReservationsClientComponent, canActivate: [authGuard] },
+  { path: 'client/reservations/:id',    component: ReservationsClientComponent, canActivate: [authGuard] },
+  { path: 'client/reservations/:id/edit',   component: ReservationsClientComponent, canActivate: [authGuard] },
+  { path: 'client/reservations/:id/delete', component: ReservationsClientComponent, canActivate: [authGuard] },
+
+  // Agent / Admin > Retrait de véhicule
   {
-    path: 'client/reservations/create',
-    component: ReservationsClientComponent,
-    canActivate: [authGuard]
+    path: 'agent/withdraw/:id',
+    component: WithdrawComponent,
+    canActivate: [authGuard],
+    data: { roles: ['Agent', 'Admin'] }
   },
+
+  // Agent / Admin > Retour de véhicule
   {
-    path: 'client/reservations/:id',
-    component: ReservationsClientComponent,
-    canActivate: [authGuard]
+    path: 'agent/return/:id',
+    component: ReturnComponent,
+    canActivate: [authGuard],
+    data: { roles: ['Agent','Admin'] }
   },
-  {
-    path: 'client/reservations/:id/edit',
-    component: ReservationsClientComponent,
-    canActivate: [authGuard]
-  },
-  {
-    path: 'client/reservations/:id/delete',
-    component: ReservationsClientComponent,
-    canActivate: [authGuard]
-  },
+
 
   // fallback
   { path: '**', redirectTo: '' }
