@@ -1,8 +1,14 @@
-// src/app/services/client.service.ts
-
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { map, tap, catchError, Observable, throwError } from 'rxjs';
+import {
+  map,
+  switchMap,
+  tap,
+  catchError,
+  Observable,
+  throwError,
+  of
+} from 'rxjs';
 import { Reservation } from '../models/reservation.model';
 
 export interface Client {
@@ -24,85 +30,80 @@ export interface Client {
   code_postal_facturation?: string;
   ville_facturation?: string;
   pays_facturation?: string;
-
   locations?: Reservation[];
+}
+
+export interface ClientPhases {
+  nom: string;
+  prenom: string;
+  adresse: string;
+  code_postal: string;
+  ville: string;
+  pays: string;
+  telephone: string;
+  email_contact: string;
+  date_naissance: string;
+  numero_permis: string;
+  date_permis: string;
+  pays_permis: string;
+  adresse_facturation: string;
+  code_postal_facturation: string;
+  ville_facturation: string;
+  pays_facturation: string;
+  mot_de_passe: string;
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class ClientService {
-  private http = inject(HttpClient);
+  private http   = inject(HttpClient);
   private apiUrl = 'http://localhost:8000/api';
 
-  /** Signal qui garde en mémoire le client authentifié */
   private clientConnecte = signal<Client | null>(null);
+  readonly clientData   = computed(() => this.clientConnecte());
 
-  /** computed qui expose le client authentifié */
-  readonly clientData = computed(() => this.clientConnecte());
-
-  /**
-   * Récupère tous les clients
-   */
   getAllClients(): Observable<{ clients: Client[] }> {
     return this.http.get<{ clients: Client[] }>(`${this.apiUrl}/clients`);
   }
 
-  /**
-   * Récupère un client par son ID
-   */
   getClientById(id: number): Observable<{ client: Client }> {
     return this.http.get<{ client: Client }>(`${this.apiUrl}/clients/${id}`);
   }
 
-  /**
-   * Récupère un client par l'ID de l'utilisateur
-   * (utilisé par CreateReservationComponent)
-   */
   getClientByUserId(userId: number): Observable<Client | undefined> {
     return this.getAllClients().pipe(
       map(res => res.clients.find(c => c.id_user === userId))
     );
   }
 
-  /**
-   * Crée un client
-   */
   createClient(data: Partial<Client>): Observable<{ client: Client }> {
     return this.http.post<{ client: Client }>(`${this.apiUrl}/clients`, data);
   }
 
-  /**
-   * Met à jour un client
-   */
+  /** ← MISE À JOUR : Méthode PUT /clients/{id} */
   updateClient(id: number, data: Partial<Client>): Observable<{ client: Client }> {
     return this.http.put<{ client: Client }>(`${this.apiUrl}/clients/${id}`, data);
   }
 
-  /**
-   * Supprime un client
-   */
   deleteClient(id: number): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.apiUrl}/clients/${id}`);
   }
 
-  /**
-   * Met à jour les infos du conducteur associé
-   */
   updateConductorInfo(id: number, data: any): Observable<{ message: string }> {
-    return this.http.post<{ message: string }>(`${this.apiUrl}/clients/${id}/conducteur`, data);
+    return this.http.post<{ message: string }>(
+      `${this.apiUrl}/clients/${id}/conducteur`,
+      data
+    );
   }
 
-  /**
-   * Met à jour les infos de facturation
-   */
   updateFacturationInfo(id: number, data: any): Observable<{ message: string }> {
-    return this.http.post<{ message: string }>(`${this.apiUrl}/clients/${id}/facturation`, data);
+    return this.http.post<{ message: string }>(
+      `${this.apiUrl}/clients/${id}/facturation`,
+      data
+    );
   }
 
-  /**
-   * Crée un compte utilisateur pour un client existant
-   */
   createAuthUser(
     id: number,
     payload: { email: string; mot_de_passe: string }
@@ -120,15 +121,76 @@ export class ClientService {
     }>(`${this.apiUrl}/clients/${id}/auth`, payload);
   }
 
-  /**
-   * Récupère le client actuellement authentifié via GET /api/client
-   * correspond à Route::get('/client', [ClientController::class, 'showAuthenticatedClient'])
-   */
+  registerFullClient(data: ClientPhases): Observable<any> {
+    // 1) Création du client
+    return this.http.post<{ client: { id_client: number } }>(
+      `${this.apiUrl}/clients`,
+      {
+        nom: data.nom,
+        prenom: data.prenom,
+        adresse: data.adresse,
+        code_postal: data.code_postal,
+        ville: data.ville,
+        pays: data.pays,
+        telephone: data.telephone,
+        email: data.email_contact,
+        date_naissance: data.date_naissance
+      }
+    ).pipe(
+      switchMap(resp1 => {
+        const id = resp1.client.id_client;
+
+        // 2) Création du user → on récupère token
+        return this.http.post<{ token: string }>(
+          `${this.apiUrl}/clients/${id}/auth`,
+          {
+            email: data.email_contact,
+            mot_de_passe: data.mot_de_passe
+          }
+        ).pipe(
+          switchMap(resp2 => {
+            const token = resp2.token;
+            const headers = new HttpHeaders({
+              'Authorization': `Bearer ${token}`,
+              'Accept':        'application/json'
+            });
+
+            // 3) Mise à jour conducteur avec le token
+            return this.http.post(
+              `${this.apiUrl}/clients/${id}/conducteur`,
+              {
+                date_naissance: data.date_naissance,
+                numero_permis:  data.numero_permis,
+                date_permis:    data.date_permis,
+                pays_permis:    data.pays_permis
+              },
+              { headers }
+            ).pipe(
+              switchMap(() =>
+                // 4) Mise à jour facturation
+                this.http.post(
+                  `${this.apiUrl}/clients/${id}/facturation`,
+                  {
+                    adresse_de_facturation: data.adresse_facturation,
+                    code_postal:            data.code_postal_facturation,
+                    ville:                  data.ville_facturation,
+                    pays:                   data.pays_facturation
+                  },
+                  { headers }
+                )
+              )
+            );
+          })
+        );
+      })
+    );
+  }
+
   getAuthenticatedClient(): Observable<Client> {
     const token = localStorage.getItem('authToken') || '';
     const headers = new HttpHeaders({
-      'Authorization': `Bearer ${token}`,
-      'Accept':        'application/json'
+      Authorization: `Bearer ${token}`,
+      Accept:        'application/json'
     });
 
     return this.http
