@@ -23,7 +23,7 @@
           <a routerLink="/client/reservations" class="nav-link">Mes Réservations</a>
         }
         <div class="user-menu">
-          <span class="user-name">{{ authService.currentUser()?.name }}</span>
+          <span class="user-name">{{ authService.getCurrentUser()?.name }}</span>
           <button class="logout-button" (click)="logout()">Déconnexion</button>
         </div>
       }

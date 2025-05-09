@@ -12,8 +12,8 @@ import { AuthService } from '../../services/auth.service';
 export class HeaderComponent {
   authService = inject(AuthService);
 
-  isAgent = computed(() => this.authService.currentUser()?.role === 'AGENT');
-  isAdmin = computed(() => this.authService.currentUser()?.role === 'ADMIN');
+  isAgent = computed(() => this.authService.getCurrentUser()?.role === 'AGENT');
+  isAdmin = computed(() => this.authService.getCurrentUser()?.role === 'ADMIN');
   isAgentOrAdmin = computed(() => this.isAgent() || this.isAdmin());
 
   logout(): void {

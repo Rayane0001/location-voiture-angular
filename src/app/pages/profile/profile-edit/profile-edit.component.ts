@@ -35,7 +35,7 @@ import { MatDividerModule }     from '@angular/material/divider';
   styleUrls: ['./profile-edit.component.scss']
 })
 export class ProfileEditComponent implements OnInit {
-  /** clientId défini -> mode édition admin */
+  /** clientId défini → mode édition admin */
   @Input() clientId?: number;
   @Output() cancel = new EventEmitter<void>();
   @Output() saved  = new EventEmitter<void>();
@@ -45,14 +45,13 @@ export class ProfileEditComponent implements OnInit {
   protected isEdit = false;
 
   private fb            = inject(FormBuilder);
-  public  router        = inject(Router);
+  public  router        = inject(Router);            // ← rendre public pour le template
   private clientService = inject(ClientService);
 
   ngOnInit() {
     this.buildForm();
 
     const url = this.router.url;
-
     if (this.clientId != null) {
       // Édition admin
       this.isEdit = true;
@@ -62,7 +61,7 @@ export class ProfileEditComponent implements OnInit {
       this.isEdit = true;
       this.loadAuthenticatedClient();
     }
-    // Sinon (create admin), on ne charge rien : formulaire vierge
+    // Sinon (création admin) → formulaire vierge
   }
 
   private loadClientById(id: number) {
@@ -142,6 +141,7 @@ export class ProfileEditComponent implements OnInit {
       this.clientForm.markAllAsTouched();
       return;
     }
+
     if (!this.isEdit || this.clientId == null) {
       // Création
       this.clientService.createClient(this.clientForm.value).subscribe({
@@ -151,16 +151,16 @@ export class ProfileEditComponent implements OnInit {
       return;
     }
 
-    // Édition : on met à jour
+    // Édition
     const vals = this.clientForm.value;
     const updateGeneral$ = this.clientService.updateClient(this.clientId, {
-      nom: vals.nom,
-      prenom: vals.prenom,
-      adresse: vals.adresse,
-      code_postal: vals.code_postal,
-      ville: vals.ville,
-      pays: vals.pays,
-      telephone: vals.telephone,
+      nom:           vals.nom,
+      prenom:        vals.prenom,
+      adresse:       vals.adresse,
+      code_postal:   vals.code_postal,
+      ville:         vals.ville,
+      pays:          vals.pays,
+      telephone:     vals.telephone,
       email_contact: vals.email_contact
     }).pipe(catchError(err => { console.error('Erreur update général', err); return of(null); }));
 
@@ -187,7 +187,10 @@ export class ProfileEditComponent implements OnInit {
     forkJoin([updateGeneral$, updateConductor$, updateBilling$]).pipe(
       switchMap(() => this.clientService.getClientById(this.clientId!))
     ).subscribe({
-      next: () => this.saved.emit(),
+      next: () => {
+        this.saved.emit();
+        this.router.navigate(['/admin/clients']);  // ← combiné dans un seul next
+      },
       error: err => console.error('Erreur lors de la mise à jour', err)
     });
   }
