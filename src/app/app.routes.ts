@@ -44,6 +44,13 @@ export const routes: Routes = [
     data: { roles: ['Client'] }
   },
 
+  { path: 'admin/voitures',
+    component: VoituresListComponent,
+    canActivate: [authGuard],
+    data: { roles: ['Admin', 'Agent'] }
+  },
+
+
   // Admin / Agent > gestion des clients
   {
     path: 'admin/clients',
