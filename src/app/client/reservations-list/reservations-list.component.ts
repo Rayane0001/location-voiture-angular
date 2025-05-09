@@ -16,6 +16,7 @@ import { ReservationService } from '../../services/reservation.service';
 import { Reservation } from '../../models/reservation.model';
 import { AgencyService, Agence } from '../../services/agency.service';
 import {DatePipe} from '@angular/common';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-reservations-list',
@@ -30,7 +31,8 @@ import {DatePipe} from '@angular/common';
     MatSelectModule,
     MatButtonModule,
     MatIconModule,
-    DatePipe
+    DatePipe,
+    MatTooltipModule
   ],
   templateUrl: './reservations-list.component.html',
   styleUrls: ['./reservations-list.component.scss']

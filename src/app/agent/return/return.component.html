@@ -4,27 +4,37 @@
     <mat-card-content>
       <p>
         <strong>Client :</strong>
-        {{ reservation.client?.prenom }} {{ reservation.client?.nom }}<br>
-        <strong>Période :</strong>
-        {{ reservation.date_debut | date }} → {{ reservation.date_fin | date }}<br>
-        <strong>Véhicule :</strong>
-        {{ reservation.voiture?.categorie?.nom }} {{ reservation.voiture?.modele }}<br>
-        <strong>Options :</strong>
-        @if (reservation.options?.length) {
-          @for (o of reservation.options!; track o; let i = $index) {
+        @if (reservation.client) {
+          <span>{{ reservation.client.prenom }} {{ reservation.client.nom }}</span>
+        }
+        @if (!reservation.client) {
+          <span>N/A</span>
+          }<br>
+          <strong>Période :</strong>
+          {{ reservation.date_debut | date }} → {{ reservation.date_fin | date }}<br>
+          <strong>Véhicule :</strong>
+          {{ reservation.voiture?.categorie?.nom || 'Inconnu' }} {{ reservation.voiture?.modele || 'Inconnu' }}<br>
+          <strong>Options :</strong>
+          @if (reservation.options && reservation.options.length) {
             <span>
-              {{ o.nom }}@if (i + 1 < reservation.options!.length) {
-              <span>, </span>
+              @for (option of reservation.options; track option; let i = $index) {
+                <span>
+                  {{ option.nom }}@if (i + 1 < reservation.options.length) {
+                  <span>, </span>
+                }
+              </span>
             }
           </span>
+        } @else {
+          —
         }
-      } @else {
-        —
-      }
-      <br>
-        <strong>Garantie :</strong>
-        {{ reservation.garantie?.nom }} ({{ reservation.garantie?.tarif_journalier }} €/j)
       </p>
+      <!-- 🔗 Lien vers le PDF de retour, visible après génération -->
+      @if (pdfUrl) {
+        <p>
+          📄 <a [href]="pdfUrl" target="_blank">Voir ou télécharger le PDF du retour</a>
+        </p>
+      }
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
         <mat-form-field class="full-width">
           <mat-label>Date de retour</mat-label>

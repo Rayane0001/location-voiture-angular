@@ -1,11 +1,9 @@
-// src/app/services/reservation.service.ts
-
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-import {Reservation, RetraitPayload, RetraitResponse} from '../models/reservation.model';
+import { Reservation, RetraitPayload, RetraitResponse, RetourResponse } from '../models/reservation.model';
 
 interface DetailResponse {
   message: string;
@@ -20,11 +18,6 @@ interface ListResponse {
 interface CancelResponse {
   message: string;
   reservation: Reservation;
-}
-
-interface RetourResponse {
-  message: string;
-  pdf_link?: string;
 }
 
 @Injectable({
@@ -109,6 +102,14 @@ export class ReservationService {
     return this.http.post<RetourResponse>(
       `${this.base}/${id}/retour`,
       data
+    ).pipe(
+      map(response => {
+        // Si un PDF est généré, on retourne l'URL pour l'afficher ou le télécharger
+        return {
+          message: response.message,
+          pdf_link: response.pdf_link || null  // On s'assure que pdf_link peut être nul
+        };
+      })
     );
   }
 
@@ -117,6 +118,14 @@ export class ReservationService {
     return this.http.post<RetraitResponse>(
       `${this.base}/${id}/retrait`,
       data
+    ).pipe(
+      map(response => {
+        return {
+          message: response.message,
+          retrait: response.retrait,
+          pdf_url: response.pdf_url || null  // S'assurer que pdf_url peut être nul si non disponible
+        };
+      })
     );
   }
 

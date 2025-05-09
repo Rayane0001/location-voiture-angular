@@ -22,6 +22,14 @@
         —
       }
     </p>
+
+    <!-- 🔗 Lien vers le PDF de retrait, visible après génération -->
+    @if (pdfUrl) {
+      <p>
+        📄 <a [href]="pdfUrl" target="_blank">Voir ou télécharger le PDF du retrait</a>
+      </p>
+    }
+
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
       <mat-form-field class="full-width">
         <mat-label>Date de retrait</mat-label>

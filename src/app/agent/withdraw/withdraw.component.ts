@@ -31,6 +31,7 @@ import { Reservation, RetraitPayload } from '../../models/reservation.model';
 export class WithdrawComponent implements OnInit {
   reservation!: Reservation;
   form!: FormGroup;
+  pdfUrl: string | null = null; // 🆕 Pour stocker l'URL du PDF
 
   private fb     = inject(FormBuilder);
   private svc    = inject(ReservationService);
@@ -48,7 +49,7 @@ export class WithdrawComponent implements OnInit {
         niveau_essence:      [null, [Validators.required, Validators.min(0), Validators.max(100)]],
         etat_exterieur:      [''],
         etat_interieur:      [''],
-        etat_general_depart: ['RESERVEE', Validators.required],  // valeur fixe
+        etat_general_depart: ['RESERVEE', Validators.required],
         commentaire:         ['']
       });
     });
@@ -75,9 +76,17 @@ export class WithdrawComponent implements OnInit {
       etat_general_depart: raw.etat_general_depart,
       commentaire:         raw.commentaire
     };
+
     this.svc.withdraw(id, payload).subscribe({
       next: res => {
         alert(res.message);
+        this.pdfUrl = res.pdf_url || null;
+
+        // 🆕 Ouvre le PDF dans un nouvel onglet si l'URL est fournie
+        if (this.pdfUrl) {
+          window.open(this.pdfUrl, '_blank');
+        }
+
         this.router.navigate(['/client/reservations']);
       },
       error: err => {

@@ -17,7 +17,7 @@ import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import {
   ReservationService
 } from '../../services/reservation.service';
-import { Reservation } from '../../models/reservation.model';
+import { Reservation, RetourPayload, RetourResponse } from '../../models/reservation.model';
 
 @Component({
   selector: 'app-return',
@@ -38,6 +38,7 @@ import { Reservation } from '../../models/reservation.model';
 export class ReturnComponent implements OnInit {
   reservation!: Reservation;
   form!: FormGroup;
+  pdfUrl: string | null = null; // 🆕 Pour stocker l'URL du PDF
 
   private fb    = inject(FormBuilder);
   private svc   = inject(ReservationService);
@@ -70,7 +71,7 @@ export class ReturnComponent implements OnInit {
     if (this.form.invalid) return;
     const id = this.reservation.id_location;
     const raw = this.form.value;
-    const payload = {
+    const payload: RetourPayload = {
       date_retour:    this.formatDate(raw.date_retour),
       kilometrage:    raw.kilometrage,
       niveau_essence: raw.niveau_essence,
@@ -78,15 +79,24 @@ export class ReturnComponent implements OnInit {
       etat_interieur: raw.etat_interieur,
       commentaire:    raw.commentaire
     };
-    this.svc.postRetour(id, payload)
-      .subscribe(
-        res => {
-          alert(res.message);
-          this.router.navigate(['/agent/return-list']);
-        },
-        err => {
-          alert(err.error?.message || 'Échec du retour.');
+
+    this.svc.postRetour(id, payload).subscribe(
+      (res: RetourResponse) => {
+        alert(res.message);
+
+        // Gérer le cas où pdf_link peut être undefined
+        if (res.pdf_link) {
+          this.pdfUrl = res.pdf_link;
+          window.open(this.pdfUrl, '_blank');
+        } else {
+          this.pdfUrl = null;
         }
-      );
+
+        this.router.navigate(['/agent/return-list']);
+      },
+      err => {
+        alert(err.error?.message || 'Échec du retour.');
+      }
+    );
   }
 }

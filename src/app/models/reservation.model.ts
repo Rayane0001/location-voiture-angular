@@ -58,9 +58,7 @@ export interface Retour {
   date_heure: string;
   etat_voiture: string;
   commentaire?: string;
-
-  // Nouveau champ pour afficher/ouvrir le PDF de retour (retourné par l’API Laravel)
-  pdf_link?: string;
+  pdf_link?: string; // pdf_link optionnel
 }
 
 export interface Document {
@@ -94,12 +92,14 @@ export interface Reservation {
   retrait?: Retrait;
   retour?: Retour;
   documents?: Document[];
+
+  pdf_url?: string; // pdf_url optionnel
 }
 
 // Réponse retournée par POST /reservations/:id/retour
 export interface RetourResponse {
   message: string;
-  pdf_link: string;
+  pdf_link: string | null;
 }
 
 export interface Retrait {
@@ -129,6 +129,7 @@ export interface RetraitPayload {
 export interface RetraitResponse {
   message: string;
   retrait: Retrait;
+  pdf_url: string | null; // pdf_url pour le PDF du retrait
 }
 
 // payload envoyé par le composant de retour
@@ -139,9 +140,4 @@ export interface RetourPayload {
   etat_exterieur: string;
   etat_interieur: string;
   commentaire?:    string;
-}
-
-// réponse renvoyée par POST /reservations/:id/retour
-export interface RetourResponse {
-  message: string;
 }
