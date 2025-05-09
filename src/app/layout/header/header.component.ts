@@ -10,14 +10,20 @@ import { AuthService } from '../../services/auth.service';
   styleUrls: ['./header.component.scss']
 })
 export class HeaderComponent {
-  authService = inject(AuthService);
+  private authService = inject(AuthService);
 
-  isAgent = computed(() => this.authService.getCurrentUser()?.role === 'AGENT');
-  isAdmin = computed(() => this.authService.getCurrentUser()?.role === 'ADMIN');
+  // Expose dans le template
+  get auth() {
+    return this.authService;
+  }
+
+  isAgent   = computed(() => this.authService.getCurrentUser()?.role === 'AGENT');
+  isAdmin   = computed(() => this.authService.getCurrentUser()?.role === 'ADMIN');
   isAgentOrAdmin = computed(() => this.isAgent() || this.isAdmin());
 
   logout(): void {
     this.authService.logout().subscribe(() => {
+      // Redirection manuelle pour forcer reload
       location.href = '/';
     });
   }
