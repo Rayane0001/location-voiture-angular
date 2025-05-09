@@ -9,13 +9,17 @@
       @if (!authService.isAuthenticated()) {
         <a routerLink="/login" class="nav-link">Connexion</a>
         <a routerLink="/register" class="nav-link nav-link-button">Inscription</a>
-      } @else {
+      }
+
+      <!-- Utilisateur connecté -->
+      @if (authService.isAuthenticated()) {
         @if (isAgentOrAdmin()) {
-          <a routerLink="/admin/clients"      class="nav-link">Clients</a>
+          <a routerLink="/admin/clients" class="nav-link">Clients</a>
           <a routerLink="/admin/reservations" class="nav-link">Réservations</a>
-          <a routerLink="/admin/voitures"     class="nav-link">Voitures</a>
-        } @else {
-          <a routerLink="/profil"             class="nav-link">Profil</a>
+          <a routerLink="/admin/voitures" class="nav-link">Voitures</a>
+        }
+        @if (!isAgentOrAdmin()) {
+          <a routerLink="/profil" class="nav-link">Profil</a>
           <a routerLink="/client/reservations" class="nav-link">Mes Réservations</a>
         }
         <div class="user-menu">
@@ -23,8 +27,6 @@
           <button class="logout-button" (click)="logout()">Déconnexion</button>
         </div>
       }
-
-      <!-- Utilisateur connecté -->
 
     </div>
   </nav>
