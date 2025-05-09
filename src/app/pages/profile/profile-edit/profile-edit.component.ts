@@ -1,6 +1,4 @@
-// src/app/pages/profile/profile-edit/profile-edit.component.ts
-
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, inject } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -12,13 +10,13 @@ import { ClientService, Client } from '../../../services/client.service';
 import { forkJoin, of, Observable } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 
-import { MatButtonModule }         from '@angular/material/button';
-import { MatFormFieldModule }      from '@angular/material/form-field';
-import { MatInputModule }          from '@angular/material/input';
-import { MatCardModule }           from '@angular/material/card';
-import { MatDatepickerModule }     from '@angular/material/datepicker';
-import { MatNativeDateModule }     from '@angular/material/core';
-import { MatDividerModule }        from '@angular/material/divider';
+import { MatButtonModule }      from '@angular/material/button';
+import { MatFormFieldModule }   from '@angular/material/form-field';
+import { MatInputModule }       from '@angular/material/input';
+import { MatCardModule }        from '@angular/material/card';
+import { MatDatepickerModule }  from '@angular/material/datepicker';
+import { MatNativeDateModule }  from '@angular/material/core';
+import { MatDividerModule }     from '@angular/material/divider';
 
 @Component({
   selector: 'app-profile-edit',
@@ -37,9 +35,13 @@ import { MatDividerModule }        from '@angular/material/divider';
   styleUrls: ['./profile-edit.component.scss']
 })
 export class ProfileEditComponent implements OnInit {
+  /** clientId défini -> mode édition admin */
+  @Input() clientId?: number;
+  @Output() cancel = new EventEmitter<void>();
+  @Output() saved  = new EventEmitter<void>();
+
   clientForm!: FormGroup;
   client!: Client;
-  clientId!: number;
   protected isEdit = false;
 
   private fb            = inject(FormBuilder);
@@ -49,6 +51,34 @@ export class ProfileEditComponent implements OnInit {
   ngOnInit() {
     this.buildForm();
 
+    const url = this.router.url;
+
+    if (this.clientId != null) {
+      // Édition admin
+      this.isEdit = true;
+      this.loadClientById(this.clientId);
+    } else if (url.startsWith('/profil/edit')) {
+      // Édition du client connecté
+      this.isEdit = true;
+      this.loadAuthenticatedClient();
+    }
+    // Sinon (create admin), on ne charge rien : formulaire vierge
+  }
+
+  private loadClientById(id: number) {
+    this.clientService.getClientById(id).subscribe({
+      next: ({ client }) => {
+        this.client = client;
+        this.patchForm(client);
+      },
+      error: err => {
+        console.error('Erreur chargement client (admin)', err);
+        this.cancel.emit();
+      }
+    });
+  }
+
+  private loadAuthenticatedClient() {
     this.clientService.getAuthenticatedClient().pipe(
       catchError(err => {
         console.error('Erreur récupération client connecté', err);
@@ -58,8 +88,9 @@ export class ProfileEditComponent implements OnInit {
       if (client) {
         this.client = client;
         this.clientId = client.id_client;
-        this.isEdit = true;
         this.patchForm(client);
+      } else {
+        this.cancel.emit();
       }
     });
   }
@@ -111,10 +142,17 @@ export class ProfileEditComponent implements OnInit {
       this.clientForm.markAllAsTouched();
       return;
     }
+    if (!this.isEdit || this.clientId == null) {
+      // Création
+      this.clientService.createClient(this.clientForm.value).subscribe({
+        next: () => this.router.navigate(['/admin/clients']),
+        error: err => console.error('Erreur création client', err)
+      });
+      return;
+    }
 
+    // Édition : on met à jour
     const vals = this.clientForm.value;
-
-    // 1) Mise à jour des infos générales
     const updateGeneral$ = this.clientService.updateClient(this.clientId, {
       nom: vals.nom,
       prenom: vals.prenom,
@@ -124,50 +162,38 @@ export class ProfileEditComponent implements OnInit {
       pays: vals.pays,
       telephone: vals.telephone,
       email_contact: vals.email_contact
-    }).pipe(
-      catchError(err => {
-        console.error('Erreur update général', err);
-        return of(null);
-      })
-    );
+    }).pipe(catchError(err => { console.error('Erreur update général', err); return of(null); }));
 
-    // 2) Mise à jour du conducteur (si au moins un champ conducteur rempli)
     let updateConductor$: Observable<any> = of(null);
     if (vals.num_permis || vals.date_naissance) {
       updateConductor$ = this.clientService.updateConductorInfo(this.clientId, {
         date_naissance: vals.date_naissance,
-        numero_permis: vals.num_permis,
-        date_permis: vals.date_delivrance_permis,
-        pays_permis: vals.pays_delivrance_permis
-      }).pipe(
-        catchError(err => {
-          console.error('Erreur update conducteur', err);
-          return of(null);
-        })
-      );
+        numero_permis:  vals.num_permis,
+        date_permis:    vals.date_delivrance_permis,
+        pays_permis:    vals.pays_delivrance_permis
+      }).pipe(catchError(err => { console.error('Erreur update conducteur', err); return of(null); }));
     }
 
-    // 3) Mise à jour de la facturation (si au moins un champ facturation rempli)
     let updateBilling$: Observable<any> = of(null);
     if (vals.adresse_facturation || vals.code_postal_facturation) {
       updateBilling$ = this.clientService.updateFacturationInfo(this.clientId, {
         adresse_de_facturation: vals.adresse_facturation,
-        code_postal: vals.code_postal_facturation,
-        ville: vals.ville_facturation,
-        pays: vals.pays_facturation
-      }).pipe(
-        catchError(err => {
-          console.error('Erreur update facturation', err);
-          return of(null);
-        })
-      );
+        code_postal:            vals.code_postal_facturation,
+        ville:                  vals.ville_facturation,
+        pays:                   vals.pays_facturation
+      }).pipe(catchError(err => { console.error('Erreur update facturation', err); return of(null); }));
     }
 
     forkJoin([updateGeneral$, updateConductor$, updateBilling$]).pipe(
-      switchMap(() => this.clientService.getAuthenticatedClient())
-    ).subscribe(() => {
-      this.router.navigate(['/profil']);
+      switchMap(() => this.clientService.getClientById(this.clientId!))
+    ).subscribe({
+      next: () => this.saved.emit(),
+      error: err => console.error('Erreur lors de la mise à jour', err)
     });
+  }
+
+  onCancel() {
+    this.cancel.emit();
   }
 
   /** Pour le template */

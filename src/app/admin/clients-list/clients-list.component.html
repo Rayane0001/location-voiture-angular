@@ -96,7 +96,7 @@
             <button
               mat-stroked-button
               color="warn"
-              (click)="editClient(c.id_client)"
+              (click)="startEdit(c.id_client)"
               >
               Modifier
             </button>
@@ -107,6 +107,18 @@
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
+
+    <!-- 👇 Affiche le formulaire d'édition en dessous si editingClientId est défini -->
+    @if (editingClientId) {
+      <section class="edit-section">
+        <h2>Modifier le client #{{ editingClientId }}</h2>
+        <app-profile-edit
+          [clientId]="editingClientId"
+          (cancel)="cancelEdit()"
+          (saved)="onEditSaved()"
+        ></app-profile-edit>
+      </section>
+    }
 
   </mat-card-content>
 </mat-card>

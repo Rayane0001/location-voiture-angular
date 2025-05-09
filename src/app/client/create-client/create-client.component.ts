@@ -45,20 +45,20 @@ export class CreateClientComponent implements OnInit {
   clientForm!: FormGroup;
   today = new Date();
 
-  // définition des champs
+  // définition des champs, en cohérence avec les attributs Laravel
   fields: Field[] = [
-    { label: 'Nom *',           name: 'nom',   validators: [Validators.required, Validators.minLength(2)] },
-    { label: 'Prénom *',        name: 'prenom',validators: [Validators.required, Validators.minLength(2)] },
-    { label: 'Email *',         name: 'email', validators: [Validators.required, Validators.email] },
-    { label: 'Téléphone *',     name: 'telephone', validators: [Validators.required, Validators.pattern(/^[0-9]{8,15}$/)] },
-    { label: 'Adresse *',       name: 'adresse', validators: [Validators.required] },
-    { label: 'Ville *',         name: 'ville', validators: [Validators.required] },
-    { label: 'Code Postal *',   name: 'code_postal', validators: [Validators.required, Validators.pattern(/^[0-9]{5}$/)] },
-    { label: 'Pays *',          name: 'pays', validators: [Validators.required] },
-    { label: 'Date Naissance *',name: 'date_naissance', type: 'date', validators: [Validators.required] },
-    { label: 'Numéro Permis *', name: 'numero_permis', validators: [Validators.required, Validators.minLength(5)] },
-    { label: 'Date Permis *',   name: 'date_permis', type: 'date', validators: [Validators.required] },
-    { label: 'Pays Permis *',   name: 'pays_permis', validators: [Validators.required] },
+    { label: 'Nom *',           name: 'nom',                   validators: [Validators.required, Validators.minLength(2)] },
+    { label: 'Prénom *',        name: 'prenom',                validators: [Validators.required, Validators.minLength(2)] },
+    { label: 'Email *',         name: 'email_contact',         type: 'email', validators: [Validators.required, Validators.email] },
+    { label: 'Téléphone *',     name: 'telephone',             validators: [Validators.required, Validators.pattern(/^[0-9]{8,15}$/)] },
+    { label: 'Adresse *',       name: 'adresse',               validators: [Validators.required] },
+    { label: 'Ville *',         name: 'ville',                 validators: [Validators.required] },
+    { label: 'Code Postal *',   name: 'code_postal',           validators: [Validators.required, Validators.pattern(/^[0-9]{5}$/)] },
+    { label: 'Pays *',          name: 'pays',                  validators: [Validators.required] },
+    { label: 'Date Naissance *',name: 'date_naissance',        type: 'date', validators: [Validators.required] },
+    { label: 'Numéro Permis *', name: 'numero_permis',         validators: [Validators.required, Validators.minLength(5)] },
+    { label: 'Date Permis *',   name: 'date_permis',           type: 'date', validators: [Validators.required] },
+    { label: 'Pays Permis *',   name: 'pays_permis',           validators: [Validators.required] },
     { label: 'Adresse Facturation',     name: 'adresse_facturation' },
     { label: 'Code Postal Facturation', name: 'code_postal_facturation', validators: [Validators.pattern(/^[0-9]{5}$/)] },
     { label: 'Ville Facturation',       name: 'ville_facturation' },
@@ -110,13 +110,13 @@ export class CreateClientComponent implements OnInit {
     const c = this.clientForm.get(name);
     if (!c || !c.errors) return [];
     return Object.keys(c.errors).map(key => {
-      if (key === 'required')   return 'Obligatoire';
-      if (key === 'minlength')  return 'Trop court';
-      if (key === 'email')      return 'Email invalide';
-      if (key === 'pattern')    return 'Format invalide';
-      if (key === 'futureDate') return 'Date dans le futur';
-      if (key === 'beforeBirth')return 'Permis avant naissance';
-      if (key === 'server')     return c.getError('server');
+      if (key === 'required')    return 'Obligatoire';
+      if (key === 'minlength')   return 'Trop court';
+      if (key === 'email')       return 'Email invalide';
+      if (key === 'pattern')     return 'Format invalide';
+      if (key === 'futureDate')  return 'Date dans le futur';
+      if (key === 'beforeBirth') return 'Permis avant naissance';
+      if (key === 'server')      return c.getError('server');
       return key;
     });
   }
@@ -126,11 +126,12 @@ export class CreateClientComponent implements OnInit {
       this.clientForm.markAllAsTouched();
       return;
     }
+
+    // on envoie directement les clés attendues par le backend
     this.clientService.createClient(this.clientForm.value).subscribe({
       next: () => this.router.navigate(['/admin/clients']),
       error: err => {
         if (err.status === 422 && err.error.errors) {
-          // mappe les erreurs serveur dans les controls
           Object.entries(err.error.errors).forEach(([field, msgs]) => {
             const ctrl = this.clientForm.get(field);
             if (ctrl) ctrl.setErrors({ server: (msgs as string[]).join(' ') });
