@@ -13,6 +13,23 @@
         <strong>Téléphone :</strong>
         {{ c.telephone || 'Non renseigné' }}
       </p>
+
+      <h3>Informations du conducteur</h3>
+      <ul>
+        <li><strong>Date de naissance :</strong> {{ c.date_naissance || 'Non renseignée' }}</li>
+        <li><strong>Numéro de permis :</strong> {{ c.num_permis || 'Non renseigné' }}</li>
+        <li><strong>Date de délivrance :</strong> {{ c.date_delivrance_permis || 'Non renseignée' }}</li>
+        <li><strong>Pays de délivrance :</strong> {{ c.pays_delivrance_permis || 'Non renseigné' }}</li>
+      </ul>
+
+      <h3>Informations de facturation</h3>
+      <ul>
+        <li><strong>Adresse :</strong> {{ c.adresse_facturation || 'Non renseignée' }}</li>
+        <li><strong>Code postal :</strong> {{ c.code_postal_facturation || 'Non renseigné' }}</li>
+        <li><strong>Ville :</strong> {{ c.ville_facturation || 'Non renseignée' }}</li>
+        <li><strong>Pays :</strong> {{ c.pays_facturation || 'Non renseigné' }}</li>
+      </ul>
+
       <h3>Mes réservations</h3>
       @if (locations$ | async; as locs) {
         <ul>
@@ -28,6 +45,7 @@
       } @else {
         <p>Aucune réservation pour le moment.</p>
       }
+
       <button mat-raised-button color="primary" (click)="editClientInfo()">
         Modifier mes informations
       </button>
@@ -43,4 +61,3 @@
 } @else {
   <p>Chargement du profil…</p>
 }
-

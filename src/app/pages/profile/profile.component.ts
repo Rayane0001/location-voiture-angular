@@ -5,6 +5,7 @@ import { ClientService, Client }     from '../../services/client.service';
 import { Reservation }               from '../../models/reservation.model';
 import {AsyncPipe, DatePipe} from '@angular/common';
 import {MatButton} from '@angular/material/button';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-profile',
@@ -19,6 +20,7 @@ import {MatButton} from '@angular/material/button';
 export class ProfileComponent implements OnInit {
   private auth    = inject(AuthService);
   private clientS = inject(ClientService);
+  private router  = inject(Router);
 
   /** 1) récupère User + embedded client.locations.voiture depuis /api/me */
   user$!: Observable<User & { client?: { locations?: Reservation[] } }>;
@@ -40,8 +42,6 @@ export class ProfileComponent implements OnInit {
   }
 
   editClientInfo(): void {
-    // redirection vers formulaire d’édition
-    // ex: this.router.navigate(['/client/edit']);
-    alert('TODO: implémenter navigation vers édition du client');
+    this.router.navigate(['/profil/edit']);
   }
 }
