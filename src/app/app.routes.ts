@@ -27,6 +27,7 @@ import { DeleteReservationComponent }   from './client/delete-reservation/delete
 
 import { WithdrawComponent } from './agent/withdraw/withdraw.component';
 import { ReturnComponent } from './agent/return/return.component';
+import {VoituresListComponent} from './admin/voitures-list/voitures-list.component';
 
 export const routes: Routes = [
   // pages publiques
@@ -45,6 +46,7 @@ export const routes: Routes = [
   { path: 'admin/clients/create',   component: ClientEditComponent,    canActivate: [authGuard] },
   { path: 'admin/clients/:id',      component: ClientDetailsComponent, canActivate: [authGuard] },
   { path: 'admin/clients/:id/edit', component: ClientEditComponent,    canActivate: [authGuard] },
+  { path: 'admin/voitures',         component: VoituresListComponent,  canActivate: [authGuard] },
 
   // Admin / Agent > gestion des réservations (wrapper)
   {
