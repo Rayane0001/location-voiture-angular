@@ -1,20 +1,9 @@
-<!-- src/app/client/reservations-client/reservations-client.component.html -->
-
 <h1>Mes réservations</h1>
 
 <div class="actions">
-  @if (mode === 'list') {
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="startCreation()">
-      Nouvelle réservation
-    </button>
-  }
+  <!-- Seul « Retour à la liste » si on n'est pas déjà en liste -->
   @if (mode !== 'list') {
-    <button
-      mat-raised-button
-      (click)="backToList()">
+    <button mat-raised-button (click)="backToList()">
       Retour à la liste
     </button>
   }
@@ -23,17 +12,11 @@
 <!-- LISTE -->
 @if (mode === 'list') {
   <app-reservations-list
+    [clientMode]="true"
+    [clientId]="clientId"
     (viewReservation)="viewReservation($event)"
     (editReservation)="editReservation($event)">
   </app-reservations-list>
-}
-
-<!-- CREATE -->
-@if (mode === 'create') {
-  <section class="reservation-container container">
-    <h2>Commencez votre réservation</h2>
-    <app-create-reservation (saved)="onSaved()"></app-create-reservation>
-  </section>
 }
 
 <!-- VIEW -->
@@ -45,10 +28,8 @@
 
 <!-- EDIT -->
 @if (mode === 'edit' && selectedId !== null) {
-  @if (mode === 'edit' && selectedId) {
-    <app-update-reservation
-      [reservationId]="selectedId"
-      (reservationSaved)="onSaved()">
-    </app-update-reservation>
-  }
+  <app-update-reservation
+    [reservationId]="selectedId"
+    (reservationSaved)="onSaved()">
+  </app-update-reservation>
 }

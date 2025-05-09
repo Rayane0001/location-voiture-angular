@@ -2,8 +2,8 @@
   <mat-card-title>Liste des clients</mat-card-title>
   <mat-card-content>
 
-    <!-- Bouton créer un client (que pour les admins) -->
-    @if (isAdmin) {
+    <!-- Bouton créer un client (Admin & Agent) -->
+    @if (canManage) {
       <div class="mb-1">
         <button mat-raised-button color="primary" (click)="goToCreateClient()">
           Créer un client
@@ -23,7 +23,7 @@
         matInput
         [formControl]="filterControl"
         placeholder="Nom, prénom, email, téléphone"
-        >
+      >
     </mat-form-field>
 
     <table
@@ -31,7 +31,7 @@
       [dataSource]="filteredClients"
       matSort
       (matSortChange)="sortData($any($event))"
-      >
+    >
 
       <!-- Nom -->
       <ng-container matColumnDef="nom">
@@ -89,15 +89,16 @@
             mat-stroked-button
             color="accent"
             (click)="viewDetails(c.id_client)"
-            >
+          >
             Détails
           </button>
-          @if (isAdmin) {
+          <!-- Modifier (Admin & Agent) -->
+          @if (canManage) {
             <button
               mat-stroked-button
               color="warn"
               (click)="startEdit(c.id_client)"
-              >
+            >
               Modifier
             </button>
           }
@@ -108,7 +109,7 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
 
-    <!-- 👇 Affiche le formulaire d'édition en dessous si editingClientId est défini -->
+    <!-- Section d’édition inline -->
     @if (editingClientId) {
       <section class="edit-section">
         <h2>Modifier le client #{{ editingClientId }}</h2>

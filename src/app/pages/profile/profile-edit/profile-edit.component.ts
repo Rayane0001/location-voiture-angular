@@ -144,7 +144,12 @@ export class ProfileEditComponent implements OnInit {
 
     if (!this.isEdit || this.clientId == null) {
       // Création
-      this.clientService.createClient(this.clientForm.value).subscribe({
+      const formValues = {
+        ...this.clientForm.value,
+        email: this.clientForm.value.email_contact
+      };
+
+      this.clientService.createClient(formValues).subscribe({
         next: () => this.router.navigate(['/admin/clients']),
         error: err => console.error('Erreur création client', err)
       });

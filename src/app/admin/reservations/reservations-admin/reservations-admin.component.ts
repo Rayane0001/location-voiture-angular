@@ -12,6 +12,7 @@ import { UpdateReservationComponent }       from '../../../client/update-reserva
 import { DeleteReservationComponent }       from '../../../client/delete-reservation/delete-reservation.component';
 
 import { ClientService, Client }            from '../../../services/client.service';
+import { AuthService }                      from '../../../services/auth.service';
 
 @Component({
   selector: 'app-reservations-admin',
@@ -35,6 +36,7 @@ import { ClientService, Client }            from '../../../services/client.servi
 export class ReservationsAdminComponent implements OnInit {
   private router    = inject(Router);
   private clientSvc = inject(ClientService);
+  public  authService = inject(AuthService);
 
   mode: 'list' | 'create' | 'view' | 'edit' | 'delete' = 'list';
   selectedId: number | null = null;

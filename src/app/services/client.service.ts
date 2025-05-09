@@ -1,15 +1,18 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpHeaders
+} from '@angular/common/http';
 import {
   map,
   switchMap,
   tap,
   catchError,
   Observable,
-  throwError,
-  of
+  throwError
 } from 'rxjs';
 import { Reservation } from '../models/reservation.model';
+import { AuthService } from './auth.service';
 
 export interface Client {
   id_client: number;
@@ -53,22 +56,37 @@ export interface ClientPhases {
   mot_de_passe: string;
 }
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class ClientService {
-  private http   = inject(HttpClient);
-  private apiUrl = 'http://localhost:8000/api';
+  private http        = inject(HttpClient);
+  private authService = inject(AuthService);
+  private apiUrl      = 'http://localhost:8000/api';
 
   private clientConnecte = signal<Client | null>(null);
   readonly clientData   = computed(() => this.clientConnecte());
 
+  /** Construit les headers avec Bearer token si présent */
+  private authHeaders(): HttpHeaders {
+    const token = this.authService.getToken();
+    let headers = new HttpHeaders({ 'Accept': 'application/json' });
+    if (token) {
+      headers = headers.set('Authorization', `Bearer ${token}`);
+    }
+    return headers;
+  }
+
   getAllClients(): Observable<{ clients: Client[] }> {
-    return this.http.get<{ clients: Client[] }>(`${this.apiUrl}/clients`);
+    return this.http.get<{ clients: Client[] }>(
+      `${this.apiUrl}/clients`,
+      { headers: this.authHeaders() }
+    );
   }
 
   getClientById(id: number): Observable<{ client: Client }> {
-    return this.http.get<{ client: Client }>(`${this.apiUrl}/clients/${id}`);
+    return this.http.get<{ client: Client }>(
+      `${this.apiUrl}/clients/${id}`,
+      { headers: this.authHeaders() }
+    );
   }
 
   getClientByUserId(userId: number): Observable<Client | undefined> {
@@ -78,29 +96,41 @@ export class ClientService {
   }
 
   createClient(data: Partial<Client>): Observable<{ client: Client }> {
-    return this.http.post<{ client: Client }>(`${this.apiUrl}/clients`, data);
+    return this.http.post<{ client: Client }>(
+      `${this.apiUrl}/clients`,
+      data,
+      { headers: this.authHeaders() }
+    );
   }
 
-  /** ← MISE À JOUR : Méthode PUT /clients/{id} */
   updateClient(id: number, data: Partial<Client>): Observable<{ client: Client }> {
-    return this.http.put<{ client: Client }>(`${this.apiUrl}/clients/${id}`, data);
+    return this.http.put<{ client: Client }>(
+      `${this.apiUrl}/clients/${id}`,
+      data,
+      { headers: this.authHeaders() }
+    );
   }
 
   deleteClient(id: number): Observable<{ message: string }> {
-    return this.http.delete<{ message: string }>(`${this.apiUrl}/clients/${id}`);
+    return this.http.delete<{ message: string }>(
+      `${this.apiUrl}/clients/${id}`,
+      { headers: this.authHeaders() }
+    );
   }
 
   updateConductorInfo(id: number, data: any): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(
       `${this.apiUrl}/clients/${id}/conducteur`,
-      data
+      data,
+      { headers: this.authHeaders() }
     );
   }
 
   updateFacturationInfo(id: number, data: any): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(
       `${this.apiUrl}/clients/${id}/facturation`,
-      data
+      data,
+      { headers: this.authHeaders() }
     );
   }
 
@@ -118,11 +148,14 @@ export class ClientService {
       user: any;
       client: Client;
       token: string;
-    }>(`${this.apiUrl}/clients/${id}/auth`, payload);
+    }>(
+      `${this.apiUrl}/clients/${id}/auth`,
+      payload,
+      { headers: this.authHeaders() }
+    );
   }
 
   registerFullClient(data: ClientPhases): Observable<any> {
-    // 1) Création du client
     return this.http.post<{ client: { id_client: number } }>(
       `${this.apiUrl}/clients`,
       {
@@ -139,8 +172,6 @@ export class ClientService {
     ).pipe(
       switchMap(resp1 => {
         const id = resp1.client.id_client;
-
-        // 2) Création du user → on récupère token
         return this.http.post<{ token: string }>(
           `${this.apiUrl}/clients/${id}/auth`,
           {
@@ -149,13 +180,10 @@ export class ClientService {
           }
         ).pipe(
           switchMap(resp2 => {
-            const token = resp2.token;
             const headers = new HttpHeaders({
-              'Authorization': `Bearer ${token}`,
+              'Authorization': `Bearer ${resp2.token}`,
               'Accept':        'application/json'
             });
-
-            // 3) Mise à jour conducteur avec le token
             return this.http.post(
               `${this.apiUrl}/clients/${id}/conducteur`,
               {
@@ -167,7 +195,6 @@ export class ClientService {
               { headers }
             ).pipe(
               switchMap(() =>
-                // 4) Mise à jour facturation
                 this.http.post(
                   `${this.apiUrl}/clients/${id}/facturation`,
                   {
@@ -187,21 +214,16 @@ export class ClientService {
   }
 
   getAuthenticatedClient(): Observable<Client> {
-    const token = localStorage.getItem('authToken') || '';
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`,
-      Accept:        'application/json'
-    });
-
-    return this.http
-      .get<{ client: Client }>(`${this.apiUrl}/client`, { headers })
-      .pipe(
-        map(resp => resp.client),
-        tap(client => this.clientConnecte.set(client)),
-        catchError(err => {
-          console.error('Erreur récupération client connecté', err);
-          return throwError(() => err);
-        })
-      );
+    return this.http.get<{ client: Client }>(
+      `${this.apiUrl}/client`,
+      { headers: this.authHeaders() }
+    ).pipe(
+      map(resp => resp.client),
+      tap(client => this.clientConnecte.set(client)),
+      catchError(err => {
+        console.error('Erreur récupération client connecté', err);
+        return throwError(() => err);
+      })
+    );
   }
 }
