@@ -1,0 +1,71 @@
+@if (reservation) {
+  <mat-card>
+    <mat-card-title>Retour n°{{ reservation.id_location }}</mat-card-title>
+    <mat-card-content>
+      <p>
+        <strong>Client :</strong>
+        @if (reservation.client) {
+          <span>{{ reservation.client.prenom }} {{ reservation.client.nom }}</span>
+        }
+        @if (!reservation.client) {
+          <span>N/A</span>
+          }<br>
+          <strong>Période :</strong>
+          {{ reservation.date_debut | date }} → {{ reservation.date_fin | date }}<br>
+          <strong>Véhicule :</strong>
+          {{ reservation.voiture?.categorie?.nom || 'Inconnu' }} {{ reservation.voiture?.modele || 'Inconnu' }}<br>
+          <strong>Options :</strong>
+          @if (reservation.options && reservation.options.length) {
+            <span>
+              @for (option of reservation.options; track option; let i = $index) {
+                <span>
+                  {{ option.nom }}@if (i + 1 < reservation.options.length) {
+                  <span>, </span>
+                }
+              </span>
+            }
+          </span>
+        } @else {
+          —
+        }
+      </p>
+      <!-- 🔗 Lien vers le PDF de retour, visible après génération -->
+      @if (pdfUrl) {
+        <p>
+          📄 <a [href]="pdfUrl" target="_blank">Voir ou télécharger le PDF du retour</a>
+        </p>
+      }
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <mat-form-field class="full-width">
+          <mat-label>Date de retour</mat-label>
+          <input matInput [matDatepicker]="dp" formControlName="date_retour">
+          <mat-datepicker-toggle matSuffix [for]="dp"></mat-datepicker-toggle>
+          <mat-datepicker #dp></mat-datepicker>
+        </mat-form-field>
+        <mat-form-field class="full-width">
+          <mat-label>Kilométrage</mat-label>
+          <input matInput type="number" formControlName="kilometrage">
+        </mat-form-field>
+        <mat-form-field class="full-width">
+          <mat-label>Niveau d’essence (%)</mat-label>
+          <input matInput type="number" formControlName="niveau_essence">
+        </mat-form-field>
+        <mat-form-field class="full-width">
+          <mat-label>État extérieur</mat-label>
+          <input matInput formControlName="etat_exterieur">
+        </mat-form-field>
+        <mat-form-field class="full-width">
+          <mat-label>État intérieur</mat-label>
+          <input matInput formControlName="etat_interieur">
+        </mat-form-field>
+        <mat-form-field class="full-width">
+          <mat-label>Commentaire</mat-label>
+          <textarea matInput formControlName="commentaire"></textarea>
+        </mat-form-field>
+        <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
+          Valider le retour
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

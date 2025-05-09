@@ -1,24 +1,27 @@
 // src/app/client/reservations-list/reservations-list.component.ts
-import { Component, OnInit, Output, EventEmitter, inject } from '@angular/core';
-import { FormControl, ReactiveFormsModule }           from '@angular/forms';
-import { CommonModule }                               from '@angular/common';
-import { MatTableModule }                             from '@angular/material/table';
-import { MatSortModule, Sort }                        from '@angular/material/sort';
-import { MatFormFieldModule }                         from '@angular/material/form-field';
-import { MatInputModule }                             from '@angular/material/input';
-import { MatSelectModule }                            from '@angular/material/select';
-import { MatButtonModule }                            from '@angular/material/button';
-import { MatIconModule }                              from '@angular/material/icon';
-import { Router, RouterModule }                       from '@angular/router';
 
-import { ReservationService }                         from '../../services/reservation.service';
-import { Reservation }                                from '../../models/reservation.model';
+import { Component, OnInit, Output, EventEmitter, inject } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+
+import { MatTableModule } from '@angular/material/table';
+import { MatSortModule, Sort } from '@angular/material/sort';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { Router, RouterModule } from '@angular/router';
+
+import { ReservationService } from '../../services/reservation.service';
+import { Reservation } from '../../models/reservation.model';
+import { AgencyService, Agence } from '../../services/agency.service';
+import {DatePipe} from '@angular/common';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-reservations-list',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     RouterModule,
     MatTableModule,
@@ -27,7 +30,9 @@ import { Reservation }                                from '../../models/reserva
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
-    MatIconModule
+    MatIconModule,
+    DatePipe,
+    MatTooltipModule
   ],
   templateUrl: './reservations-list.component.html',
   styleUrls: ['./reservations-list.component.scss']
@@ -37,13 +42,15 @@ export class ReservationsListComponent implements OnInit {
   @Output() editReservation   = new EventEmitter<number>();
   @Output() deleteReservation = new EventEmitter<number>();
 
-  private svc    = inject(ReservationService);
-  private router = inject(Router);
+  private reservationSvc = inject(ReservationService);
+  private agencySvc      = inject(AgencyService);
+  private router         = inject(Router);
 
   reservations: Reservation[] = [];
+  agences: Agence[] = [];
 
   clientFilter  = new FormControl('');
-  agenceFilter  = new FormControl('');
+  agenceFilter  = new FormControl<number | null>(null);
   voitureFilter = new FormControl('');
 
   displayedColumns = [
@@ -59,6 +66,11 @@ export class ReservationsListComponent implements OnInit {
   ];
 
   ngOnInit() {
+    this.agencySvc.getAgences().subscribe({
+      next: list => this.agences = list,
+      error: err  => console.error('Impossible de charger les agences', err)
+    });
+
     this.load();
     this.clientFilter.valueChanges.subscribe(() => this.load());
     this.agenceFilter.valueChanges.subscribe(() => this.load());
@@ -66,12 +78,16 @@ export class ReservationsListComponent implements OnInit {
   }
 
   private load() {
-    const f = {
-      client:  Number(this.clientFilter.value)  || undefined,
-      agence:  Number(this.agenceFilter.value)  || undefined,
-      voiture: Number(this.voitureFilter.value) || undefined
-    };
-    this.svc.getAll(f).subscribe({
+    const f: { client?: number; agence?: number } = {};
+    const c = this.clientFilter.value?.trim();
+    if (c) {
+      const n = Number(c);
+      if (!isNaN(n)) f.client = n;
+    }
+    if (this.agenceFilter.value != null) {
+      f.agence = this.agenceFilter.value;
+    }
+    this.reservationSvc.getAll(f).subscribe({
       next: data => this.reservations = data,
       error: err  => console.error('Impossible de charger les réservations', err)
     });
@@ -86,10 +102,8 @@ export class ReservationsListComponent implements OnInit {
         aKey = new Date(a.date_debut).getTime();
         bKey = new Date(b.date_debut).getTime();
       } else if (sort.active === 'client') {
-        const aName = ((a.client?.nom ?? '') + ' ' + (a.client?.prenom ?? '')).toLowerCase();
-        const bName = ((b.client?.nom ?? '') + ' ' + (b.client?.prenom ?? '')).toLowerCase();
-        aKey = aName;
-        bKey = bName;
+        aKey = `${a.client?.nom ?? ''} ${a.client?.prenom ?? ''}`.toLowerCase();
+        bKey = `${b.client?.nom ?? ''} ${b.client?.prenom ?? ''}`.toLowerCase();
       } else {
         return 0;
       }
@@ -106,47 +120,23 @@ export class ReservationsListComponent implements OnInit {
     window.open(`http://localhost:8000/api/reservations/${id}/invoice`, '_blank');
   }
 
+  /** Lance le composant de retrait */
+  startRetrait(id: number) {
+    this.router.navigate(['/agent/withdraw', id]);
+  }
+
+  /** Visualise un retrait existant */
   viewRetrait(id: number) {
-    this.router.navigate(['/admin/reservations', id, 'retrait']);
+    this.router.navigate(['/agent/withdraw', id]);
   }
 
-  openRetourForm(id: number) {
-    const loc = this.reservations.find(r => r.id_location === id);
-    if (!loc || loc.statut !== 'EN_COURS') {
-      alert('🚫 Seules les réservations en cours peuvent être retournées.');
-      return;
-    }
-    const kilometrage    = Number(prompt('Kilométrage final ?'));
-    const niveauEssence  = Number(prompt('Niveau d\'essence (%) ?'));
-    const etatExterieur  = prompt('État extérieur ?') || '';
-    const etatInterieur  = prompt('État intérieur ?') || '';
-    const commentaire    = prompt('Commentaire (facultatif) ?') || '';
-    if (isNaN(kilometrage) || isNaN(niveauEssence)) {
-      alert('⚠️ Kilométrage ou niveau d\'essence invalide.');
-      return;
-    }
-    const payload = {
-      date_retour:    new Date().toISOString().slice(0,10),
-      kilometrage,
-      niveau_essence: niveauEssence,
-      etat_exterieur: etatExterieur,
-      etat_interieur: etatInterieur,
-      commentaire
-    };
-    this.svc.postRetour(id, payload).subscribe({
-      next: resp => {
-        alert(resp.message);
-        if (resp.pdf_link) window.open(resp.pdf_link, '_blank');
-        this.load();
-      },
-      error: err => {
-        console.error('Erreur retour véhicule', err);
-        alert(err.error?.message || 'Le retour a échoué.');
-      }
-    });
+  /** Lance le composant de retour */
+  goToReturn(id: number) {
+    this.router.navigate(['/agent/return', id]);
   }
 
+  /** Visualise un retour existant */
   viewRetour(id: number) {
-    this.router.navigate(['/admin/reservations', id, 'retour']);
+    this.router.navigate(['/agent/return', id]);
   }
 }

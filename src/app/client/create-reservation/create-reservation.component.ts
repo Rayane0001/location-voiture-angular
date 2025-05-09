@@ -107,7 +107,7 @@ export class CreateReservationComponent implements OnInit {
     const raw = this.reservationForm.value;
     const payload = {
       id_client:           this.clientId,
-      id_agence:           raw.agence,
+      id_agence_depart:           raw.agence,
       id_voiture_reservee: raw.vehicule,
       id_garantie:         raw.garantie,
       date_debut:          this.formatLocalDate(raw.dateDebut),

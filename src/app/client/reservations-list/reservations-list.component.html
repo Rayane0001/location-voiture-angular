@@ -1,31 +1,30 @@
 <!-- src/app/client/reservations-list/reservations-list.component.html -->
+
 <div class="filters">
   <mat-form-field appearance="outline">
     <mat-label>Client</mat-label>
-    <input
-      matInput
-      [formControl]="clientFilter"
-      placeholder="ID client ou nom/prénom" />
+    <input matInput [formControl]="clientFilter" placeholder="Nom ou prénom" />
   </mat-form-field>
+
   <mat-form-field appearance="outline">
     <mat-label>Agence</mat-label>
-    <input
-      matInput
-      type="number"
-      [formControl]="agenceFilter"
-      placeholder="ID agence" />
+    <mat-select [formControl]="agenceFilter" placeholder="Toutes">
+      <mat-option [value]="null">Toutes</mat-option>
+      @for (a of agences; track a) {
+        <mat-option [value]="a.id_agence">
+          {{ a.nom }} ({{ a.id_agence }})
+        </mat-option>
+      }
+    </mat-select>
   </mat-form-field>
+
   <mat-form-field appearance="outline">
     <mat-label>Voiture</mat-label>
-    <input
-      matInput
-      type="number"
-      [formControl]="voitureFilter"
-      placeholder="ID voiture" />
+    <input matInput [formControl]="voitureFilter" placeholder="Catégorie ou modèle" />
   </mat-form-field>
 </div>
 
-<table mat-table [dataSource]="reservations" matSort (matSortChange)="sortData($any($event))">
+<table mat-table [dataSource]="reservations" matSort (matSortChange)="sortData($event)">
 
   <!-- Date début -->
   <ng-container matColumnDef="date_debut">
@@ -47,7 +46,7 @@
     </td>
   </ng-container>
 
-  <!-- Client (nom + email + tel) -->
+  <!-- Client -->
   <ng-container matColumnDef="client">
     <th mat-header-cell *matHeaderCellDef mat-sort-header>Client</th>
     <td mat-cell *matCellDef="let r">
@@ -72,39 +71,77 @@
     </td>
   </ng-container>
 
-  <!-- Retrait (si existant) -->
+  <!-- Retrait -->
   <ng-container matColumnDef="retrait">
     <th mat-header-cell *matHeaderCellDef>Retrait</th>
     <td mat-cell *matCellDef="let r">
-      <button
-        *ngIf="r.retrait"
-        mat-icon-button
-        (click)="viewRetrait(r.id_location)">
-        <mat-icon>directions_car</mat-icon>
-      </button>
-      <span *ngIf="!r.retrait" class="small">—</span>
-    </td>
+      <!-- 1) Si on peut faire un retrait -->
+      @if (r.statut === 'EN_COURS' && !r.retrait) {
+        <button
+          mat-icon-button
+          (click)="startRetrait(r.id_location)"
+          matTooltip="Faire le retrait"
+        >
+          <mat-icon>directions_car</mat-icon>
+        </button>
+      } @else {
+        <!-- 2) Si un retrait existe -->
+        @if (r.retrait) {
+          <button
+            mat-icon-button
+            (click)="viewRetrait(r.id_location)"
+            matTooltip="Voir le retrait"
+          >
+            <mat-icon>visibility</mat-icon>
+          </button>
+        } @else {
+          <button
+            mat-icon-button
+            disabled
+            matTooltip="Retrait non disponible"
+          >
+            <mat-icon>directions_car</mat-icon>
+          </button>
+        }
+        <!-- 3) Sinon, bouton retrait désactivé -->
+      }
   </ng-container>
 
   <!-- Retour -->
   <ng-container matColumnDef="retour">
     <th mat-header-cell *matHeaderCellDef>Retour</th>
     <td mat-cell *matCellDef="let r">
-      <button
-        *ngIf="r.statut==='EN_COURS'"
-        mat-icon-button
-        (click)="openRetourForm(r.id_location)">
-        <mat-icon>keyboard_return</mat-icon>
-      </button>
-      <button
-        *ngIf="r.statut==='TERMINEE' && r.retour"
-        mat-icon-button
-        (click)="viewRetour(r.id_location)">
-        <mat-icon>visibility</mat-icon>
-      </button>
-      <span
-        *ngIf="r.statut!=='EN_COURS' && !(r.statut==='TERMINEE'&&r.retour)"
-        class="small">—</span>
+      <!-- 1) Si on peut faire un retour -->
+      @if (r.retrait && !r.retour) {
+        <button
+          mat-icon-button
+          (click)="goToReturn(r.id_location)"
+          matTooltip="Faire le retour"
+          >
+          <mat-icon>keyboard_return</mat-icon>
+        </button>
+      } @else {
+        <!-- 2) Si un retour existe -->
+        @if (r.retour) {
+          <button
+            mat-icon-button
+            (click)="viewRetour(r.id_location)"
+            matTooltip="Voir le retour"
+            >
+            <mat-icon>visibility</mat-icon>
+          </button>
+        } @else {
+          <button
+            mat-icon-button
+            disabled
+            matTooltip="Retour non disponible"
+            >
+            <mat-icon>keyboard_return</mat-icon>
+          </button>
+        }
+        <!-- 3) Sinon, bouton retour désactivé -->
+      }
+
     </td>
   </ng-container>
 
@@ -124,7 +161,7 @@
     </td>
   </ng-container>
 
-  <!-- Header & Rows -->
+  <!-- Header and Row definitions -->
   <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-  <tr mat-row        *matRowDef="let row; columns: displayedColumns;"></tr>
+  <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
 </table>

@@ -1,0 +1,70 @@
+@if (reservation) {
+  <mat-card>
+    <mat-card-title>Retrait n°{{ reservation.id_location }}</mat-card-title>
+    <mat-card-content>
+      <p>
+        <strong>Client :</strong>
+        {{ reservation.client?.prenom }} {{ reservation.client?.nom }}<br>
+        <strong>Période :</strong>
+        {{ reservation.date_debut | date }} → {{ reservation.date_fin | date }}<br>
+        <strong>Véhicule :</strong>
+        {{ reservation.voiture?.categorie?.nom }} {{ reservation.voiture?.modele }}<br>
+        <strong>Options :</strong>
+        @if (reservation.options?.length) {
+          @for (o of reservation.options; track o; let i = $index) {
+            <span>
+              {{ o.nom }}@if (i + 1 < (reservation.options?.length || 0)) {
+              <span>, </span>
+            }
+          </span>
+        }
+      } @else {
+        —
+      }
+    </p>
+
+    <!-- 🔗 Lien vers le PDF de retrait, visible après génération -->
+    @if (pdfUrl) {
+      <p>
+        📄 <a [href]="pdfUrl" target="_blank">Voir ou télécharger le PDF du retrait</a>
+      </p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <mat-form-field class="full-width">
+        <mat-label>Date de retrait</mat-label>
+        <input matInput [matDatepicker]="dp" formControlName="date_retrait">
+        <mat-datepicker-toggle matSuffix [for]="dp"></mat-datepicker-toggle>
+        <mat-datepicker #dp></mat-datepicker>
+      </mat-form-field>
+      <mat-form-field class="full-width">
+        <mat-label>Kilométrage</mat-label>
+        <input matInput type="number" formControlName="kilometrage">
+      </mat-form-field>
+      <mat-form-field class="full-width">
+        <mat-label>Niveau d’essence (%)</mat-label>
+        <input matInput type="number" formControlName="niveau_essence">
+      </mat-form-field>
+      <mat-form-field class="full-width">
+        <mat-label>État extérieur</mat-label>
+        <input matInput formControlName="etat_exterieur">
+      </mat-form-field>
+      <mat-form-field class="full-width">
+        <mat-label>État intérieur</mat-label>
+        <input matInput formControlName="etat_interieur">
+      </mat-form-field>
+      <mat-form-field class="full-width">
+        <mat-label>État général au départ</mat-label>
+        <input matInput formControlName="etat_general_depart" readonly>
+      </mat-form-field>
+      <mat-form-field class="full-width">
+        <mat-label>Commentaire</mat-label>
+        <textarea matInput formControlName="commentaire"></textarea>
+      </mat-form-field>
+      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
+        Valider le retrait
+      </button>
+    </form>
+  </mat-card-content>
+</mat-card>
+}

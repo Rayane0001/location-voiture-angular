@@ -6,7 +6,6 @@ export const authInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, ne
   const authService = inject(AuthService);
   const authToken = authService.getToken();
 
-  // TODO: Récupérer cette URL depuis les fichiers environment.ts
   const apiUrl = 'http://localhost:8000/api';
 
   // Vérifier si la requête est destinée à notre API et si un token existe
