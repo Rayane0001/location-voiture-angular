@@ -24,7 +24,7 @@ En tant que groupe spécial faisant la SAE en distanciel au Japon, nous avions d
 | Nom                | Angular | CI/CD | Docker | UML | GitLab | README |
 |-------------------|---------|-------|--------|-----|--------|--------|
 | **Rayane ROUSSEAU** | 95%     | 100%  | 100%   | 90% | 95%    | 100%   |
-| **Sacha FAUCQUET**  | 5%      | 0%    | 0%     | 10% | 5%     | 0%     |
+| **Sacha FAUQUET**  | 5%      | 0%    | 0%     | 10% | 5%     | 0%     |
 
 ## 📦 Installation et utilisation
 
@@ -100,215 +100,331 @@ Ce test vérifie la connexion via le formulaire avec le compte `client@example.c
 ## 📐 Diagramme de classes
 
 ```plantuml
-  @startuml
-  skinparam classAttributeIconSize 0
-  hide empty members
-  skinparam linetype ortho
-  
-  ' ----- Énumérations -----
-  enum EtatVoiture {
-  DISPONIBLE
-  RESERVEE
-  EN_LOCATION
-  EN_MAINTENANCE
-  EN_REPARATION
-  }
-  
-  enum RoleUser {
-  CLIENT
-  AGENT
-  }
-  
-  enum StatutLocation {
-  CONFIRMEE
-  EN_COURS
-  TERMINEE
-  ANNULEE
-  }
-  
-  enum TypeDocument {
-  FACTURE_PROVISOIRE
-  CONTRAT_RETRAIT
-  ETAT_RETOUR
-  FACTURE_FINALE
-  }
-  
-  ' ----- Entités -----
-  class Agence {
-  +id_agence: Integer
-  +nom: String
-  +adresse: String
-  +ville: String
-  +code_postal: String
-  }
-  
-  class Categorie {
-  +id_categorie: Integer
-  +nom: String
-  +description: String
-  +tarif_journalier_base: Float
-  }
-  
-  class Option {
-  +id_option: Integer
-  +nom: String
-  +description: String
-  +tarif_journalier: Float
-  }
-  
-  class Garantie {
-  +id_garantie: Integer
-  +nom: String
-  +description: String
-  +tarif_journalier: Float
-  }
-  
-  class Voiture {
-  +id_voiture: Integer
-  +immatriculation: String
-  +marque: String
-  +modele: String
-  +annee: Integer
-  +kilometrage: Integer
-  +etat: EtatVoiture
-  +id_agence: Integer
-  +id_categorie: Integer
-  }
-  
-  class User {
-  +id_user: Integer
-  +email: String
-  +mot_de_passe_hash: String
-  +role: RoleUser
-  +date_creation: DateTime
-  }
-  
-  class Client {
-  +id_client: Integer
-  +id_user: Integer
-  +nom: String
-  +prenom: String
-  +telephone: String
-  +date_naissance: Date
-  +num_permis: String
-  +date_delivrance_permis: Date
-  +pays_delivrance_permis: String
-  +adresse_facturation: String
-  +code_postal_facturation: String
-  +ville_facturation: String
-  +pays_facturation: String
-  }
-  
-  class Agent {
-  +id_agent: Integer
-  +id_user: Integer
-  +nom: String
-  +prenom: String
-  +id_agence_affectation: Integer
-  }
-  
-  class Location {
-  +id_location: Integer
-  +date_debut: DateTime
-  +date_fin: DateTime
-  +date_reservation: DateTime
-  +montant_total_estime: Float
-  +statut: StatutLocation
-  +id_client: Integer
-  +id_voiture_reservee: Integer
-  +id_agence_depart: Integer
-  +id_agence_retour: Integer
-  +id_garantie: Integer
-  }
-  
-  class Retrait {
-  +id_retrait: Integer
-  +id_location: Integer
-  +date_heure_retrait: DateTime
-  +kilometrage_depart: Integer
-  +niveau_carburant_depart: String
-  +etat_general_depart: String
-  +observations_depart: String
-  +id_user: Integer
-  }
-  
-  class Retour {
-  +id_retour: Integer
-  +id_location: Integer
-  +date_heure_retour: DateTime
-  +kilometrage_retour: Integer
-  +niveau_carburant_retour: String
-  +etat_general_retour: String
-  +observations_retour: String
-  +id_user: Integer
-  }
-  
-  class Avenant {
-  +id_avenant: Integer
-  +id_location: Integer
-  +description: String
-  +montant: Float
-  +date_ajout: DateTime
-  }
-  
-  class Document {
-  +id_document: Integer
-  +id_location: Integer
-  +type_document: TypeDocument
-  +chemin_fichier: String
-  +date_generation: DateTime
-  }
-  
-  ' ----- Relations -----
-  
-  ' User <-> Client : un user peut être 0..1 client, un client est forcément 1 user
-  User "1" -- "0..1" Client : est_un
-  
-  ' User <-> Agent : un user peut être 0..1 agent (autre rôle)
-  User "1" -- "0..1" Agent : est_un
-  
-  ' Agence <-> Agent
-  Agence "1" -- "*" Agent : affecte
-  
-  ' Agence <-> Voiture
-  Agence "1" -- "*" Voiture : possède
-  
-  ' Categorie <-> Voiture
-  Categorie "1" -- "*" Voiture : classifie
-  
-  ' Client <-> Location
-  Client "1" -- "*" Location : effectue
-  
-  ' Location <-> Retrait
-  Location "1" -- "0..1" Retrait : concerne
-  
-  ' Location <-> Retour
-  Location "1" -- "0..1" Retour : concerne
-  
-  ' Location <-> Avenant
-  Location "1" -- "*" Avenant : peut_avoir
-  
-  ' Location <-> Document
-  Location "1" -- "0..*" Document : genere
-  
-  ' Location <-> Garantie
-  Location "1" -- "0..1" Garantie : choisit
-  
-  ' Location <-> Option
-  Location "*" -- "*" Option : inclut
-  
-  ' Location -> Voiture (voiture réservée)
-  Location "1" -- "1" Voiture : voiture_reservee
-  
-  ' Location -> Agence (départ / retour)
-  Location "1" -- "1" Agence : agence_depart
-  Location "0..1" -- "1" Agence : agence_retour
-  
-  ' Retrait -> User
-  User "1" -- "*" Retrait : effectue
-  
-  ' Retour -> User
-  User "1" -- "*" Retour : effectue
-  
-  @enduml
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+skinparam linetype ortho
+
+' ----- Énumérations -----
+enum EtatVoiture {
+DISPONIBLE
+RESERVEE
+EN_LOCATION
+EN_MAINTENANCE
+EN_REPARATION
+}
+
+enum RoleUser {
+CLIENT
+AGENT
+ADMIN
+}
+
+enum StatutLocation {
+CONFIRMEE
+EN_COURS
+TERMINEE
+ANNULEE
+}
+
+enum TypeDocument {
+FACTURE_PROVISOIRE
+CONTRAT_RETRAIT
+ETAT_RETOUR
+FACTURE_FINALE
+}
+
+' ----- Entités -----
+class Agence {
+
++id_agence: Integer
+
++nom: String
+
++adresse: String
+
++ville: String
+
++code_postal: String
+
+}
+
+
+
+class Categorie {
+
++id_categorie: Integer
+
++nom: String
+
++description: String
+
++tarif_journalier_base: Float
+
+}
+
+
+
+class Option {
+
++id_option: Integer
+
++nom: String
+
++description: String
+
++tarif_journalier: Float
+
+}
+
+
+
+class Garantie {
+
++id_garantie: Integer
+
++nom: String
+
++description: String
+
++tarif_journalier: Float
+
+}
+
+
+
+class Voiture {
+
++id_voiture: Integer
+
++immatriculation: String
+
++marque: String
+
++modele: String
+
++annee: Integer
+
++kilometrage: Integer
+
++etat: EtatVoiture
+
++id_agence: Integer
+
++id_categorie: Integer
+
+}
+
+
+
+class User {
++id: Integer
++email: String
++mot_de_passe_hash: String
++role: RoleUser
++created_at: DateTime
++updated_at: DateTime
+}
+
+
+
+class Client {
++id_client: Integer
++id_user: Integer
++nom: String
++prenom: String
++telephone: String
++date_naissance: Date
++num_permis: String
++date_delivrance_permis: Date
++pays_delivrance_permis: String
++adresse_facturation: String
++code_postal_facturation: String
++ville_facturation: String
++pays_facturation: String
+}
+
+class Agent {
++id_agent: Integer
++id_user: Integer
++nom: String
++prenom: String
++id_agence_affectation: Integer
+}
+
+class Location {
++id_location: Integer
++date_debut: DateTime
++date_fin: DateTime
++date_reservation: DateTime
++montant_total_estime: Float
++statut: StatutLocation
++id_client: Integer
++id_voiture_reservee: Integer
++id_agence_depart: Integer
++id_agence_retour: Integer
++id_garantie: Integer
+}
+
+class Retrait {
++id_retrait: Integer
++id_location: Integer
++date_heure_retrait: DateTime
++kilometrage_depart: Integer
++niveau_carburant_depart: String
++etat_exterieur: String
++etat_interieur: String
++etat_general_depart: String
++observations_depart: String
++id_user: Integer
+}
+
+class Retour {
++id_retour: Integer
++id_location: Integer
++date_heure_retour: DateTime
++kilometrage_retour: Integer
++niveau_carburant_retour: String
++etat_exterieur: String
++etat_interieur: String
++etat_general_retour: String
++observations_retour: String
++id_user: Integer
+}
+
+class Avenant {
+
++id_avenant: Integer
+
++id_location: Integer
+
++description: String
+
++montant: Float
+
++date_ajout: DateTime
+
+}
+
+
+
+class Document {
+
++id_document: Integer
+
++id_location: Integer
+
++type_document: TypeDocument
+
++chemin_fichier: String
+
++date_generation: DateTime
+
+}
+
+
+
+' ----- Relations -----
+
+
+
+' User <-> Client : un user peut être 0..1 client, un client est forcément 1 user
+
+User "1" -- "0..1" Client : est_un
+
+
+
+' User <-> Agent : un user peut être 0..1 agent (autre rôle)
+
+User "1" -- "0..1" Agent : est_un
+
+
+
+' Agence <-> Agent
+
+Agence "1" -- "*" Agent : affecte
+
+
+
+' Agence <-> Voiture
+
+Agence "1" -- "*" Voiture : possède
+
+
+
+' Categorie <-> Voiture
+
+Categorie "1" -- "*" Voiture : classifie
+
+
+
+' Client <-> Location
+
+Client "1" -- "*" Location : effectue
+
+
+
+' Location <-> Retrait
+
+Location "1" -- "0..1" Retrait : concerne
+
+
+
+' Location <-> Retour
+
+Location "1" -- "0..1" Retour : concerne
+
+
+
+' Location <-> Avenant
+
+Location "1" -- "*" Avenant : peut_avoir
+
+
+
+' Location <-> Document
+
+Location "1" -- "0..*" Document : genere
+
+
+
+' Location <-> Garantie
+
+Location "1" -- "0..1" Garantie : choisit
+
+
+
+' Location <-> Option
+
+Location "*" -- "*" Option : inclut
+
+
+
+' Location -> Voiture (voiture réservée)
+
+Location "1" -- "1" Voiture : voiture_reservee
+
+
+
+' Location -> Agence (départ / retour)
+
+Location "1" -- "1" Agence : agence_depart
+
+Location "0..1" -- "1" Agence : agence_retour
+
+
+
+' Retrait -> User
+
+User "1" -- "*" Retrait : effectue
+
+
+
+' Retour -> User
+
+User "1" -- "*" Retour : effectue
+
+
+
+@enduml
 ```
