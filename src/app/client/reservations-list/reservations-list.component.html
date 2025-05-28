@@ -1,0 +1,168 @@
+<div class="filters">
+  <!-- Champ Client (Admin/Agent seulement) -->
+  @if (!clientMode) {
+    <mat-form-field appearance="outline">
+      <mat-label>Client</mat-label>
+      <input matInput [formControl]="clientFilter" placeholder="Nom ou prénom" />
+    </mat-form-field>
+  }
+
+  <!-- Champ Agence (Admin/Agent seulement) -->
+  @if (!clientMode) {
+    <mat-form-field appearance="outline">
+      <mat-label>Agence</mat-label>
+      <mat-select [formControl]="agenceFilter" placeholder="Toutes">
+        <mat-option [value]="null">Toutes</mat-option>
+        @for (a of agences; track a) {
+          <mat-option [value]="a.id_agence">
+            {{ a.nom }} ({{ a.id_agence }})
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+
+  <!-- Champ Voiture (toujours visible) -->
+  <mat-form-field appearance="outline">
+    <mat-label>Voiture</mat-label>
+    <input matInput [formControl]="voitureFilter" placeholder="Catégorie ou modèle" />
+  </mat-form-field>
+</div>
+
+<table mat-table [dataSource]="reservations" matSort (matSortChange)="sortData($event)">
+
+  <!-- Date début -->
+  <ng-container matColumnDef="date_debut">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header>Début</th>
+    <td mat-cell *matCellDef="let r">{{ r.date_debut | date:'shortDate' }}</td>
+  </ng-container>
+
+  <!-- Date fin -->
+  <ng-container matColumnDef="date_fin">
+    <th mat-header-cell *matHeaderCellDef>Fin</th>
+    <td mat-cell *matCellDef="let r">{{ r.date_fin | date:'shortDate' }}</td>
+  </ng-container>
+
+  <!-- Véhicule -->
+  <ng-container matColumnDef="vehicule">
+    <th mat-header-cell *matHeaderCellDef>Véhicule</th>
+    <td mat-cell *matCellDef="let r">
+      {{ r.voiture?.categorie?.nom }} {{ r.voiture?.modele }}
+    </td>
+  </ng-container>
+
+  <!-- Colonne Client (Admin/Agent seulement) -->
+  @if (!clientMode) {
+    <ng-container matColumnDef="client">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Client</th>
+      <td mat-cell *matCellDef="let r">
+        <div>{{ r.client?.prenom }} {{ r.client?.nom }}</div>
+        <div class="small">{{ r.client?.email_contact }} • {{ r.client?.telephone }}</div>
+      </td>
+    </ng-container>
+  }
+
+  <!-- Statut -->
+  <ng-container matColumnDef="statut">
+    <th mat-header-cell *matHeaderCellDef>État</th>
+    <td mat-cell *matCellDef="let r">{{ r.statut }}</td>
+  </ng-container>
+
+  <!-- Facture -->
+  <ng-container matColumnDef="facture">
+    <th mat-header-cell *matHeaderCellDef>Facture</th>
+    <td mat-cell *matCellDef="let r">
+      <button mat-icon-button (click)="downloadInvoice(r.id_location)">
+        <mat-icon>download</mat-icon>
+      </button>
+    </td>
+  </ng-container>
+
+  <!-- Retrait -->
+  <ng-container matColumnDef="retrait">
+    <th mat-header-cell *matHeaderCellDef>Retrait</th>
+    <td mat-cell *matCellDef="let r">
+      @if (r.statut === 'EN_COURS' && !r.retrait) {
+        <button
+          mat-icon-button
+          (click)="startRetrait(r.id_location)"
+          matTooltip="Faire le retrait"
+        >
+          <mat-icon>directions_car</mat-icon>
+        </button>
+      } @else {
+        @if (r.retrait) {
+          <button
+            mat-icon-button
+            (click)="viewRetrait(r.id_location)"
+            matTooltip="Voir le retrait"
+          >
+            <mat-icon>visibility</mat-icon>
+          </button>
+        } @else {
+          <button
+            mat-icon-button
+            disabled
+            matTooltip="Retrait non disponible"
+          >
+            <mat-icon>directions_car</mat-icon>
+          </button>
+        }
+      }
+    </td>
+  </ng-container>
+
+  <!-- Retour -->
+  <ng-container matColumnDef="retour">
+    <th mat-header-cell *matHeaderCellDef>Retour</th>
+    <td mat-cell *matCellDef="let r">
+      @if (r.retrait && !r.retour) {
+        <button
+          mat-icon-button
+          (click)="goToReturn(r.id_location)"
+          matTooltip="Faire le retour"
+        >
+          <mat-icon>keyboard_return</mat-icon>
+        </button>
+      } @else {
+        @if (r.retour) {
+          <button
+            mat-icon-button
+            (click)="viewRetour(r.id_location)"
+            matTooltip="Voir le retour"
+          >
+            <mat-icon>visibility</mat-icon>
+          </button>
+        } @else {
+          <button
+            mat-icon-button
+            disabled
+            matTooltip="Retour non disponible"
+          >
+            <mat-icon>keyboard_return</mat-icon>
+          </button>
+        }
+      }
+    </td>
+  </ng-container>
+
+  <!-- Actions -->
+  <ng-container matColumnDef="actions">
+    <th mat-header-cell *matHeaderCellDef>Actions</th>
+    <td mat-cell *matCellDef="let r">
+      <button mat-icon-button color="primary" (click)="onView(r.id_location)">
+        <mat-icon>visibility</mat-icon>
+      </button>
+      <button mat-icon-button color="accent" (click)="onEdit(r.id_location)">
+        <mat-icon>edit</mat-icon>
+      </button>
+      <button mat-icon-button color="warn" (click)="onDelete(r.id_location)">
+        <mat-icon>delete</mat-icon>
+      </button>
+    </td>
+  </ng-container>
+
+  <!-- Header and Row definitions -->
+  <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+  <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+</table>

@@ -1,0 +1,177 @@
+<mat-card>
+  <mat-card-title>
+    {{ isEdit ? 'Modifier le client #' + clientId : 'Créer un nouveau client' }}
+  </mat-card-title>
+  <mat-card-content>
+    <form [formGroup]="clientForm" (ngSubmit)="onSubmit()">
+      <!-- Nom / Prénom -->
+      <div class="grid-2cols">
+        <mat-form-field appearance="outline">
+          <mat-label>Nom *</mat-label>
+          <input matInput formControlName="nom" />
+          @if (f['nom'].hasError('required')) {
+            <mat-error>
+              Le nom est requis
+            </mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Prénom *</mat-label>
+          <input matInput formControlName="prenom" />
+          @if (f['prenom'].hasError('required')) {
+            <mat-error>
+              Le prénom est requis
+            </mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <!-- Adresse -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Adresse *</mat-label>
+        <input matInput formControlName="adresse" />
+        @if (f['adresse'].hasError('required')) {
+          <mat-error>
+            L’adresse est requise
+          </mat-error>
+        }
+      </mat-form-field>
+
+      <!-- CP / Ville / Pays -->
+      <div class="grid-3cols">
+        <mat-form-field appearance="outline">
+          <mat-label>Code postal *</mat-label>
+          <input matInput formControlName="code_postal" />
+          @if (f['code_postal'].hasError('required')) {
+            <mat-error>
+              Le code postal est requis
+            </mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Ville *</mat-label>
+          <input matInput formControlName="ville" />
+          @if (f['ville'].hasError('required')) {
+            <mat-error>
+              La ville est requise
+            </mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Pays *</mat-label>
+          <input matInput formControlName="pays" />
+          @if (f['pays'].hasError('required')) {
+            <mat-error>
+              Le pays est requis
+            </mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <!-- Téléphone / Email -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Téléphone *</mat-label>
+        <input matInput formControlName="telephone" />
+        @if (f['telephone'].hasError('required')) {
+          <mat-error>
+            Le téléphone est requis
+          </mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Email de contact *</mat-label>
+        <input matInput formControlName="email_contact" />
+        @if (f['email_contact'].hasError('required')) {
+          <mat-error>
+            L’email est requis
+          </mat-error>
+        }
+        @if (f['email_contact'].hasError('email')) {
+          <mat-error>
+            Format d’email invalide
+          </mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Date de naissance & Permis -->
+      <div class="grid-3cols">
+        <mat-form-field appearance="outline">
+          <mat-label>Date de naissance *</mat-label>
+          <input
+            matInput
+            [matDatepicker]="dp1"
+            formControlName="date_naissance"
+            />
+          <mat-datepicker-toggle matSuffix [for]="dp1"></mat-datepicker-toggle>
+          <mat-datepicker #dp1></mat-datepicker>
+          @if (f['date_naissance'].hasError('required')) {
+            <mat-error>
+              La date de naissance est requise
+            </mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Numéro de permis</mat-label>
+          <input matInput formControlName="num_permis" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Date de délivrance du permis</mat-label>
+          <input
+            matInput
+            [matDatepicker]="dp2"
+            formControlName="date_delivrance_permis"
+            />
+          <mat-datepicker-toggle matSuffix [for]="dp2"></mat-datepicker-toggle>
+          <mat-datepicker #dp2></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Pays émission permis</mat-label>
+          <input matInput formControlName="pays_delivrance_permis" />
+        </mat-form-field>
+      </div>
+
+      <!-- Séparateur -->
+      <mat-divider class="my-2"></mat-divider>
+
+      <!-- Facturation optionnelle -->
+      <h3>Adresse de facturation</h3>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Adresse</mat-label>
+        <input matInput formControlName="adresse_facturation" />
+      </mat-form-field>
+      <div class="grid-3cols">
+        <mat-form-field appearance="outline">
+          <mat-label>Code postal</mat-label>
+          <input matInput formControlName="code_postal_facturation" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Ville</mat-label>
+          <input matInput formControlName="ville_facturation" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Pays</mat-label>
+          <input matInput formControlName="pays_facturation" />
+        </mat-form-field>
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button
+          mat-raised-button
+          color="primary"
+          type="submit"
+          [disabled]="clientForm.invalid"
+          >
+          {{ isEdit ? 'Enregistrer' : 'Créer' }}
+        </button>
+        <button mat-button type="button" (click)="router.navigate(['/admin/clients'])">
+          Annuler
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

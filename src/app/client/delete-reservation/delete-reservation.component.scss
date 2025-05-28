@@ -1,0 +1,38 @@
+:host {
+  display: flex;
+  justify-content: center;
+  padding: var(--spacing-lg);
+}
+
+.delete-card {
+  width: 100%;
+  max-width: 600px;
+  text-align: center;
+}
+
+mat-card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: 1.5rem;
+  color: var(--error-color);
+}
+
+mat-icon {
+  font-size: 2rem;
+}
+
+mat-card-content p {
+  margin-bottom: var(--spacing-md);
+}
+
+button[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.info {
+  margin-top: var(--spacing-md);
+  color: var(--secondary-color);
+  font-style: italic;
+}

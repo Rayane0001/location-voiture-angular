@@ -1,1 +1,187 @@
-/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&family=Lato:wght@400;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+:root {
+  // Palette de couleurs (Exemple - à adapter)
+  --primary-color: #00796B; // Teal foncé
+  --secondary-color: #757575; // Gris moyen
+  --accent-color: #FF7043; // Corail
+  --background-color: #f4f6f8; // Gris très clair / Blanc cassé
+  --surface-color: #ffffff; // Blanc pour les cartes, etc.
+  --text-color: #263238; // Gris très foncé / Presque noir
+  --text-color-secondary: #546E7A; // Gris pour texte secondaire
+  --link-color: var(--primary-color);
+  --link-hover-color: darken(var(--primary-color), 10%); // Note: Sera compilé à la valeur assombrie de #00796B
+  --border-color: #CFD8DC; // Gris clair pour bordures
+  --success-color: #4CAF50;
+  --error-color: #F44336;
+  --warning-color: #FF9800;
+
+  // Typographie
+  --font-family-headings: 'Poppins', sans-serif;
+  --font-family-base: 'Lato', sans-serif;
+
+  // Espacement
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  // Autres
+  --border-radius: 4px;
+  --box-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  --transition-base: all 0.2s ease-in-out;
+}
+
+body {
+  font-family: var(--font-family-base), serif;
+  font-size: 16px; // Base font size
+  line-height: 1.6;
+  color: var(--text-color);
+  background-color: var(--background-color);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family-headings), serif;
+  margin-bottom: var(--spacing-md);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text-color); // Assure contraste
+}
+
+h1 { font-size: 2.25rem; font-weight: 700; } // 36px
+h2 { font-size: 1.75rem; font-weight: 700; } // 28px
+h3 { font-size: 1.5rem; }  // 24px
+h4 { font-size: 1.25rem; } // 20px
+
+p {
+  margin-bottom: var(--spacing-md);
+}
+
+a {
+  color: var(--link-color);
+  text-decoration: none;
+  transition: var(--transition-base);
+}
+
+a:hover {
+  color: var(--link-hover-color);
+  text-decoration: none; // Ou underline si préféré
+}
+
+button {
+  cursor: pointer;
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border: 1px solid transparent;
+  border-radius: var(--border-radius);
+  background-color: var(--primary-color);
+  color: white;
+  font-size: 1rem;
+  font-family: var(--font-family-base), serif; // Hérite police de base
+  font-weight: 700; // Boutons plus affirmés
+  text-transform: uppercase; // Style optionnel
+  letter-spacing: 0.5px; // Style optionnel
+  transition: var(--transition-base);
+  box-shadow: var(--box-shadow-sm); // Légère ombre
+}
+
+button:hover:not(:disabled) {
+  background-color: var(--link-hover-color); // Utilise la couleur hover de lien (pré-calculée par SCSS)
+  box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23); // Ombre plus prononcée
+  transform: translateY(-1px); // Léger effet de soulèvement
+}
+
+button:disabled {
+  background-color: var(--secondary-color);
+  cursor: not-allowed;
+  opacity: 0.6;
+  box-shadow: none;
+  transform: none;
+}
+
+// Amélioration Input/Select
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+input[type="date"],
+select {
+  display: block;
+  width: 100%;
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: 1rem;
+  font-family: var(--font-family-base), serif;
+  line-height: 1.5;
+  color: var(--text-color);
+  background-color: var(--surface-color);
+  background-clip: padding-box;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  transition: var(--transition-base);
+  margin-bottom: var(--spacing-sm); // Espace réduit sous input
+}
+
+input:focus,
+select:focus {
+  border-color: var(--primary-color);
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(0, 121, 107, 0.25); // Ombre focus avec couleur primaire
+}
+
+label {
+  display: block;
+  margin-bottom: var(--spacing-xs); // Espace réduit sous label
+  font-weight: 700; // Labels plus affirmés
+  font-size: 0.9rem;
+  color: var(--text-color-secondary);
+}
+
+// Layout principal
+app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+  padding: var(--spacing-lg) var(--spacing-xl); // Padding ajusté
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+// Classes utilitaires simples (Optionnel)
+.text-center { text-align: center; }
+.mt-1 { margin-top: var(--spacing-sm); }
+.mt-2 { margin-top: var(--spacing-md); }
+.mt-3 { margin-top: var(--spacing-lg); }
+.mb-1 { margin-bottom: var(--spacing-sm); }
+.mb-2 { margin-bottom: var(--spacing-md); }
+.mb-3 { margin-bottom: var(--spacing-lg); }
+
+hr {
+  border: 0;
+  height: 1px;
+  background-color: var(--border-color);
+  margin: var(--spacing-lg) 0;
+}
+
+::ng-deep .mat-horizontal-stepper-header .mat-step-icon {
+  display: none !important;
+}

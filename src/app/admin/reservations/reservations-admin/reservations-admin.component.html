@@ -1,0 +1,87 @@
+<h1>Gestion des réservations</h1>
+
+<div class="actions">
+  <!-- Affiche "Nouvelle réservation" uniquement pour Admin & Agent -->
+  @if (mode === 'list'
+  && (authService.getCurrentUser()?.role === 'ADMIN'
+    || authService.getCurrentUser()?.role === 'AGENT')) {
+    <button mat-raised-button color="primary" (click)="startCreation()">
+      Nouvelle réservation
+    </button>
+  }
+  <!-- tout autre mode -->
+  @if (mode !== 'list') {
+    <button mat-raised-button (click)="backToList()">
+      Retour à la liste
+    </button>
+  }
+</div>
+
+<!-- MODE LISTE -->
+@if (mode === 'list') {
+  <app-reservations-list
+    (viewReservation)="viewReservation($event)"
+    (editReservation)="editReservation($event)"
+    (deleteReservation)="deleteReservation($event)">
+  </app-reservations-list>
+}
+
+<!-- MODE CRÉATION (Admin/Agent uniquement) -->
+@if (mode === 'create'
+&& (authService.getCurrentUser()?.role === 'ADMIN'
+  || authService.getCurrentUser()?.role === 'AGENT')) {
+  <section class="reservation-container container">
+    <h2>Créer une réservation</h2>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Client</mat-label>
+      <mat-select [(ngModel)]="selectedClientId" name="clientSelect">
+        @for (c of clients; track c) {
+          <mat-option [value]="c.id_client">
+            {{ c.prenom }} {{ c.nom }} ({{ c.email_contact }})
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (selectedClientId !== null) {
+      <app-create-reservation
+        [clientId]="selectedClientId"
+        (saved)="onSaved()">
+      </app-create-reservation>
+    }
+    @if (selectedClientId === null) {
+      <p class="info">
+        Veuillez sélectionner un client pour commencer.
+      </p>
+    }
+  </section>
+}
+
+<!-- MODE CONSULTATION -->
+@if (mode === 'view' && selectedId !== null) {
+  <app-reservation-details
+    [id]="selectedId">
+  </app-reservation-details>
+}
+
+<!-- MODE ÉDITION (Admin/Agent uniquement) -->
+@if (mode === 'edit'
+&& selectedId !== null
+&& (authService.getCurrentUser()?.role === 'ADMIN'
+  || authService.getCurrentUser()?.role === 'AGENT')) {
+  <app-update-reservation
+    [reservationId]="selectedId"
+    (reservationSaved)="onSaved()">
+  </app-update-reservation>
+}
+
+<!-- MODE SUPPRESSION (Admin/Agent uniquement) -->
+@if (mode === 'delete'
+&& selectedId !== null
+&& (authService.getCurrentUser()?.role === 'ADMIN'
+  || authService.getCurrentUser()?.role === 'AGENT')) {
+  <app-delete-reservation
+    [reservationId]="selectedId"
+    (saved)="onSaved()">
+  </app-delete-reservation>
+}

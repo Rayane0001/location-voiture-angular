@@ -1,0 +1,156 @@
+<mat-card>
+  <mat-card-title>Modifier réservation #{{ reservationId }}</mat-card-title>
+  <mat-card-content>
+    @if (isLoading) {
+      <div class="loading-overlay" style="display: flex; justify-content: center; align-items: center; min-height: 200px;">
+        <mat-spinner></mat-spinner>
+      </div>
+    }
+
+    @if (!isLoading) {
+      <form [formGroup]="reservationForm" (ngSubmit)="onSubmit()">
+        <mat-horizontal-stepper linear #stepper>
+
+          <mat-step [stepControl]="reservationForm.controls['dateDebut']">
+            <ng-template matStepLabel>Période</ng-template>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Date début</mat-label>
+              <input matInput [matDatepicker]="dp1" formControlName="dateDebut" [disabled]="!isEditable">
+              <mat-datepicker-toggle matSuffix [for]="dp1"></mat-datepicker-toggle>
+              <mat-datepicker #dp1></mat-datepicker>
+              @if (reservationForm.controls['dateDebut'].hasError('required') && reservationForm.controls['dateDebut'].touched) {
+                <mat-error>La date de début est requise.</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Date fin</mat-label>
+              <input matInput [matDatepicker]="dp2" formControlName="dateFin" [disabled]="!isEditable">
+              <mat-datepicker-toggle matSuffix [for]="dp2"></mat-datepicker-toggle>
+              <mat-datepicker #dp2></mat-datepicker>
+              @if (reservationForm.controls['dateFin'].hasError('required') && reservationForm.controls['dateFin'].touched) {
+                <mat-error>La date de fin est requise.</mat-error>
+              }
+            </mat-form-field>
+            <div class="actions">
+              <button mat-button type="button" matStepperPrevious>Précédent</button>
+              <button mat-button type="button" matStepperNext [disabled]="reservationForm.controls['dateDebut'].invalid || reservationForm.controls['dateFin'].invalid">
+                Suivant
+              </button>
+            </div>
+          </mat-step>
+
+          <mat-step [stepControl]="reservationForm.controls['vehicule']">
+            <ng-template matStepLabel>Véhicule</ng-template>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Véhicule</mat-label>
+              <mat-select formControlName="vehicule" [disabled]="!isEditable">
+                @for (v of availableVehicules; track v.id_voiture) {
+                  <mat-option [value]="v.id_voiture">
+                    {{ v.marque }} {{ v.modele }} ({{ v.immatriculation }})
+                  </mat-option>
+                }
+              </mat-select>
+              @if (reservationForm.controls['vehicule'].hasError('required') && reservationForm.controls['vehicule'].touched) {
+                <mat-error>Le véhicule est requis.</mat-error>
+              }
+            </mat-form-field>
+            <div class="actions">
+              <button mat-button type="button" matStepperPrevious>Précédent</button>
+              <button mat-button type="button" matStepperNext [disabled]="reservationForm.controls['vehicule'].invalid">
+                Suivant
+              </button>
+            </div>
+          </mat-step>
+
+          <mat-step [stepControl]="reservationForm.controls['garantie']">
+            <ng-template matStepLabel>Garantie</ng-template> <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Garantie</mat-label>
+            <mat-select formControlName="garantie" [disabled]="!isEditable">
+              @for (g of availableGaranties; track g.id_garantie) {
+                <mat-option [value]="g.id_garantie">
+                  {{ g.nom }} ({{ g.tarif_journalier }}/jour) </mat-option>
+              }
+            </mat-select>
+            @if (reservationForm.controls['garantie'].hasError('required') && reservationForm.controls['garantie'].touched) {
+              <mat-error>La garantie est requise.</mat-error>
+            }
+          </mat-form-field>
+            <div class="actions">
+              <button mat-button type="button" matStepperPrevious>Précédent</button>
+              <button mat-button type="button" matStepperNext [disabled]="reservationForm.controls['garantie'].invalid">
+                Suivant
+              </button>
+            </div>
+          </mat-step>
+
+          <mat-step>
+            <ng-template matStepLabel>Options</ng-template>
+            <mat-checkbox formControlName="gps" [disabled]="!isEditable">GPS</mat-checkbox>
+            <mat-checkbox formControlName="siegeBebe" [disabled]="!isEditable">Siège bébé</mat-checkbox>
+            <mat-checkbox formControlName="conducteurAdditionnel" [disabled]="!isEditable">
+              Conducteur additionnel
+            </mat-checkbox>
+            <div class="actions">
+              <button mat-button type="button" matStepperPrevious>Précédent</button>
+              <button mat-button type="button" matStepperNext>Suivant</button>
+            </div>
+          </mat-step>
+
+          <mat-step [stepControl]="reservationForm.controls['nom']">
+            <ng-template matStepLabel>Client</ng-template>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Nom</mat-label>
+              <input matInput formControlName="nom">
+              @if (reservationForm.controls['nom'].hasError('required') && reservationForm.controls['nom'].touched) {
+                <mat-error>Le nom est requis.</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Prénom</mat-label>
+              <input matInput formControlName="prenom">
+              @if (reservationForm.controls['prenom'].hasError('required') && reservationForm.controls['prenom'].touched) {
+                <mat-error>Le prénom est requis.</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Email</mat-label>
+              <input matInput type="email" formControlName="email">
+              @if (reservationForm.controls['email'].hasError('required') && reservationForm.controls['email'].touched) {
+                <mat-error>L'email est requis.</mat-error>
+              }
+              @if (reservationForm.controls['email'].hasError('email')) {
+                <mat-error>Format email invalide.</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Téléphone</mat-label>
+              <input matInput formControlName="telephone">
+              @if (reservationForm.controls['telephone'].hasError('required') && reservationForm.controls['telephone'].touched) {
+                <mat-error>Le téléphone est requis.</mat-error>
+              }
+            </mat-form-field>
+            <div class="actions">
+              <button mat-button type="button" matStepperPrevious>Précédent</button>
+              <button
+                mat-raised-button
+                color="primary"
+                type="submit"
+                [disabled]="reservationForm.invalid || !isEditable"
+              >
+                Valider les changements
+              </button>
+            </div>
+          </mat-step>
+
+        </mat-horizontal-stepper>
+      </form>
+    }
+
+
+    @if (!isEditable) {
+      <p class="warning">
+        Impossible de modifier : la date de début est déjà passée.
+      </p>
+    }
+  </mat-card-content>
+</mat-card>

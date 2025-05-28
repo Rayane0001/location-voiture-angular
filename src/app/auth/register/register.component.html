@@ -1,0 +1,109 @@
+<h2>Inscription</h2>
+
+<form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+  <!-- Identification -->
+  <div>
+    <label>Nom *</label>
+    <input formControlName="nom" />
+    @if (registerForm.get('nom')?.invalid && registerForm.get('nom')?.touched) {
+      <div>Le nom est requis.</div>
+    }
+  </div>
+  <div>
+    <label>Prénom *</label>
+    <input formControlName="prenom" />
+    @if (registerForm.get('prenom')?.invalid && registerForm.get('prenom')?.touched) {
+      <div>Le prénom est requis.</div>
+    }
+  </div>
+  <div>
+    <label>Email *</label>
+    <input type="email" formControlName="email_contact" />
+    @if (registerForm.get('email_contact')?.invalid && registerForm.get('email_contact')?.touched) {
+      <div>
+        @if (registerForm.get('email_contact')?.errors?.['required']) { L’email est requis. }
+        @if (registerForm.get('email_contact')?.errors?.['email']) { Format d’email invalide. }
+      </div>
+    }
+  </div>
+  <div>
+    <label>Téléphone *</label>
+    <input formControlName="telephone" />
+  </div>
+  <div>
+    <label>Adresse *</label>
+    <input formControlName="adresse" />
+  </div>
+  <div>
+    <label>Ville *</label>
+    <input formControlName="ville" />
+  </div>
+  <div>
+    <label>Code postal *</label>
+    <input formControlName="code_postal" />
+  </div>
+  <div>
+    <label>Pays *</label>
+    <input formControlName="pays" />
+  </div>
+  <div>
+    <label>Date de naissance *</label>
+    <input type="date" formControlName="date_naissance" />
+  </div>
+
+  <!-- Conducteur -->
+  <h3>Informations conducteur</h3>
+  <div>
+    <label>Numéro permis *</label>
+    <input formControlName="numero_permis" />
+  </div>
+  <div>
+    <label>Date délivrance permis *</label>
+    <input type="date" formControlName="date_permis" />
+  </div>
+  <div>
+    <label>Pays émission permis *</label>
+    <input formControlName="pays_permis" />
+  </div>
+
+  <!-- Facturation -->
+  <h3>Adresse de facturation</h3>
+  <div>
+    <label>Adresse *</label>
+    <input formControlName="adresse_facturation" />
+  </div>
+  <div>
+    <label>Ville *</label>
+    <input formControlName="ville_facturation" />
+  </div>
+  <div>
+    <label>Code postal *</label>
+    <input formControlName="code_postal_facturation" />
+  </div>
+  <div>
+    <label>Pays *</label>
+    <input formControlName="pays_facturation" />
+  </div>
+
+  <!-- Création utilisateur -->
+  <h3>Création de compte utilisateur</h3>
+  <div>
+    <label>Mot de passe *</label>
+    <input type="password" formControlName="password" />
+  </div>
+  <div>
+    <label>Confirmer mot de passe *</label>
+    <input type="password" formControlName="passwordConfirm" />
+    @if (registerForm.errors?.['mismatch'] && registerForm.get('passwordConfirm')?.touched) {
+      <div>Les mots de passe ne correspondent pas.</div>
+    }
+  </div>
+
+  <button type="submit" [disabled]="registerForm.invalid">
+    S’inscrire
+  </button>
+
+  @if (errorMessage) {
+    <p style="color: red;">{{ errorMessage }}</p>
+  }
+</form>

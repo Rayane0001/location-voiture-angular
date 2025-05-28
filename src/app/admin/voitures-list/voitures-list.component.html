@@ -1,0 +1,106 @@
+<mat-card>
+  <mat-card-title>Liste des voitures</mat-card-title>
+  <mat-card-content>
+
+    <!-- Vérification si l'utilisateur est admin -->
+    @if (isAdmin) {
+      <div class="mb-1">
+        <button mat-raised-button color="primary" (click)="goToCreateVoiture()">
+          Créer une voiture
+        </button>
+      </div>
+    }
+
+    <!-- Section pour les boutons d'action ou de tri rapide si nécessaire -->
+    <div class="action-buttons mb-2">
+      <!-- Exemple de bouton de tri rapide -->
+      <button mat-stroked-button color="primary" (click)="sortByImmatriculation()">
+        Trier par Immatriculation ({{ sortAscending ? 'A → Z' : 'Z → A' }})
+      </button>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Rechercher</mat-label>
+      <input
+        matInput
+        [formControl]="filterControl"
+        placeholder="Immatriculation, marque, modèle, état, agence, catégorie"
+        >
+      </mat-form-field>
+
+      <table
+        mat-table
+        [dataSource]="filteredVoitures"
+        matSort
+        (matSortChange)="sortData($event)"
+        >
+
+        <ng-container matColumnDef="immatriculation">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Immatriculation</th>
+          <td mat-cell *matCellDef="let v">{{ v.immatriculation }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="marque">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Marque</th>
+          <td mat-cell *matCellDef="let v">{{ v.marque }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="modele">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Modèle</th>
+          <td mat-cell *matCellDef="let v">{{ v.modele }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="etat">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>État</th>
+          <td mat-cell *matCellDef="let v">{{ v.etat }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="agence">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Agence</th>
+          <td mat-cell *matCellDef="let v">{{ getAgenceNom(v) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="categorie">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Catégorie</th>
+          <td mat-cell *matCellDef="let v">{{ getCategorieNom(v) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="kilometrage">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Kilométrage</th>
+          <td mat-cell *matCellDef="let v">{{ v.kilometrage }} km</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let v">
+            <button
+              mat-stroked-button
+              color="accent"
+              (click)="viewDetails(v.id_voiture)"
+              >
+              Détails
+            </button>
+            @if (isAdmin) {
+              <button
+                mat-stroked-button
+                color="warn"
+                (click)="editVoiture(v.id_voiture)"
+                >
+                Modifier
+              </button>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" [attr.colspan]="displayedColumns.length" style="text-align: center;">
+            {{ filterControl.value ? 'Aucune voiture trouvée correspondant à votre recherche.' : 'Aucune voiture à afficher.' }}
+          </td>
+        </tr>
+      </table>
+
+    </mat-card-content>
+  </mat-card>

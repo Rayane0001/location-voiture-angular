@@ -1,0 +1,35 @@
+<h1>Mes réservations</h1>
+
+<div class="actions">
+  <!-- Seul « Retour à la liste » si on n'est pas déjà en liste -->
+  @if (mode !== 'list') {
+    <button mat-raised-button (click)="backToList()">
+      Retour à la liste
+    </button>
+  }
+</div>
+
+<!-- LISTE -->
+@if (mode === 'list') {
+  <app-reservations-list
+    [clientMode]="true"
+    [clientId]="clientId"
+    (viewReservation)="viewReservation($event)"
+    (editReservation)="editReservation($event)">
+  </app-reservations-list>
+}
+
+<!-- VIEW -->
+@if (mode === 'view' && selectedId !== null) {
+  <app-reservation-details
+    [id]="selectedId">
+  </app-reservation-details>
+}
+
+<!-- EDIT -->
+@if (mode === 'edit' && selectedId !== null) {
+  <app-update-reservation
+    [reservationId]="selectedId"
+    (reservationSaved)="onSaved()">
+  </app-update-reservation>
+}
