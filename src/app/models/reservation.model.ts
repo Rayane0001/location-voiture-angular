@@ -18,12 +18,35 @@ export interface Categorie {
   tarif_journalier_base: number;
 }
 
+// Interface pour un objet Voiture tel que retourné dans les détails d'une réservation (peut inclure la catégorie imbriquée)
 export interface Voiture {
   id_voiture: number;
   modele: string;
   marque?: string;
-  categorie: Categorie;
+  categorie: Categorie; // Ici, la catégorie est un objet imbriqué
+  // Ajoutez les autres propriétés de la voiture si elles sont incluses dans la réponse getById
+  immatriculation?: string;
+  annee?: number;
+  kilometrage?: number;
+  etat?: string;
+  id_agence?: number; // L'ID de l'agence peut être ici aussi
 }
+
+// Interface pour un objet Voiture tel que retourné dans la liste des voitures (/api/voitures)
+// Cette structure correspond à la réponse API que vous avez fournie pour /api/voitures
+export interface VoitureListResponseItem {
+  id_voiture: number;
+  immatriculation: string;
+  marque: string;
+  modele: string;
+  annee: number;
+  kilometrage: number;
+  etat: string; // Ou un type plus spécifique si possible
+  id_agence: number;
+  id_categorie: number; // Ici, c'est juste l'ID de la catégorie
+  // Ajoutez toute autre propriété présente dans la réponse /api/voitures
+}
+
 
 export interface Agence {
   id_agence: number;
@@ -38,12 +61,14 @@ export interface Option {
   id_option: number;
   nom: string;
   tarif_journalier: number;
+  description?: string; // Ajouté car présent dans votre réponse API
 }
 
 export interface Garantie {
   id_garantie: number;
   nom: string;
   tarif_journalier: number;
+  description?: string; // Ajouté car présent dans votre réponse API
 }
 
 export interface Retrait {
@@ -82,9 +107,9 @@ export interface Reservation {
   id_agence_retour: number;
   id_garantie: number;
 
-  // Relations
+  // Relations (peuvent être présentes ou non selon l'endpoint et l'implémentation backend)
   client?: Client;
-  voiture?: Voiture;
+  voiture?: Voiture; // Utilise l'interface Voiture avec catégorie imbriquée ici
   agenceDepart?: Agence;
   agenceRetour?: Agence;
   garantie?: Garantie;
@@ -102,7 +127,8 @@ export interface RetourResponse {
   pdf_link: string | null;
 }
 
-export interface Retrait {
+// Interface pour l'objet Retrait dans la réponse RetraitResponse
+export interface RetraitResponseObject {
   id_retrait: number;
   id_location: number;
   date_heure_retrait: string;
@@ -114,6 +140,7 @@ export interface Retrait {
   observations_depart?: string;
   id_user: number;
 }
+
 
 export interface RetraitPayload {
   date_retrait: string;
@@ -128,7 +155,7 @@ export interface RetraitPayload {
 
 export interface RetraitResponse {
   message: string;
-  retrait: Retrait;
+  retrait: RetraitResponseObject; // Utilise l'interface pour l'objet retrait
   pdf_url: string | null; // pdf_url pour le PDF du retrait
 }
 

@@ -88,8 +88,8 @@ export class CreateReservationComponent implements OnInit {
     });
 
     // si c’est un client auto, on récupère son clientId
-    if (!this.clientId && this.auth.currentUser()?.role === 'CLIENT') {
-      this.client.getClientByUserId(this.auth.currentUser()!.id)
+    if (!this.clientId && this.auth.getCurrentUser()?.role === 'CLIENT') {
+      this.client.getClientByUserId(this.auth.getCurrentUser()!.id)
         .subscribe(c => { if (c) this.clientId = c.id_client; });
     }
   }

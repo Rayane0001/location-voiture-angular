@@ -1,8 +1,11 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
-import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpHeaders,
+  HttpErrorResponse
+} from '@angular/common/http';
 import { Observable, throwError, of } from 'rxjs';
-import { catchError, tap, finalize } from 'rxjs/operators';
-import { Router } from '@angular/router';
+import { catchError, tap, finalize, switchMap } from 'rxjs/operators';
 
 export interface User {
   id: number;
@@ -13,142 +16,124 @@ export interface User {
 
 export interface LoginResponse {
   token: string;
-  user?: User;
 }
 
-export interface RefreshResponse {
-  token: string;
-}
-
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class AuthService {
-  private http = inject(HttpClient);
-  private router = inject(Router);
+  private http         = inject(HttpClient);
+  private apiUrl       = 'http://localhost:8000/api';
+  private authTokenKey = 'authToken';
 
-  private apiUrl = 'http://localhost:8000/api';
+  private tokenSignal = signal<string | null>(this.loadToken());
+  public  userSignal  = signal<User | null>(null);
+  public  isAuthenticated = computed(() => !!this.tokenSignal());
 
-  private readonly authTokenKey = 'authToken';
-
-  private currentToken = signal<string | null>(this.getTokenFromStorage());
-  currentUser = signal<User | null>(null);
-  isAuthenticated = computed(() => !!this.currentToken() && !!this.currentUser());
-
-  private getTokenFromStorage(): string | null {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      return localStorage.getItem(this.authTokenKey);
+  constructor() {
+    if (this.tokenSignal()) {
+      this.me().subscribe({ error: () => this.clearAuth() });
     }
-    return null;
   }
 
-  private saveToken(token: string): void {
-    this.currentToken.set(token);
+  private loadToken(): string | null {
+    return localStorage.getItem(this.authTokenKey);
+  }
+
+  private saveToken(token: string) {
+    this.tokenSignal.set(token);
     localStorage.setItem(this.authTokenKey, token);
   }
 
-  private removeToken(): void {
+  private clearAuth() {
     localStorage.removeItem(this.authTokenKey);
-    this.currentToken.set(null);
-    this.currentUser.set(null);
+    this.tokenSignal.set(null);
+    this.userSignal.set(null);
   }
 
-  private getAuthHeaders(): HttpHeaders {
-    const token = this.currentToken();
-    if (!token) {
-      return new HttpHeaders({'Accept': 'application/json'});
-    }
-    return new HttpHeaders({
-      'Authorization': `Bearer ${token}`,
-      'Accept': 'application/json'
-    });
+  private authHeaders(): HttpHeaders {
+    const headers = new HttpHeaders({ Accept: 'application/json' });
+    const t = this.tokenSignal();
+    return t ? headers.set('Authorization', `Bearer ${t}`) : headers;
   }
 
-  private performLogoutCleanup(): void {
-    this.removeToken();
+  private handleError(err: HttpErrorResponse) {
+    if (err.status === 401) this.clearAuth();
+    else console.error('API Error', err);
+    return throwError(() => err);
   }
 
-  private handleError(error: HttpErrorResponse): Observable<never> {
-    if (error.status === 401) {
-      this.performLogoutCleanup();
-      this.router.navigate(['/login']);
-    } else {
-      console.error(`Backend error ${error.status}: `, error.error);
-    }
-    return throwError(() => new Error('An error occurred. Please try again.'));
-  }
-
+  /** Pour l’intercepteur */
   public getToken(): string | null {
-    return this.currentToken();
+    return this.tokenSignal();
   }
 
-  login(credentials: { email: string, password: string }): Observable<LoginResponse> {
-    const loginUrl = `${this.apiUrl}/login`;
-    return this.http.post<LoginResponse>(loginUrl, credentials).pipe(
-      tap(response => {
-        this.saveToken(response.token);
-        if (response.user) {
-          this.currentUser.set(response.user);
-        }
-      }),
-      catchError(this.handleError.bind(this))
-    );
+  /**
+   * Inscription :
+   * POST /api/clients avec les clés attendues par la validation Laravel
+   */
+  register(payload: {
+    nom: string;
+    prenom: string;
+    email_contact: string;  // dans le formulaire, on utilise ce nom
+    telephone: string;
+    adresse: string;
+    ville: string;
+    code_postal: string;
+    pays: string;
+    date_naissance?: string;
+  }): Observable<any> {
+    return this.http
+      .post(`${this.apiUrl}/clients`, {
+        nom: payload.nom,
+        prenom: payload.prenom,
+        adresse: payload.adresse,
+        code_postal: payload.code_postal,
+        ville: payload.ville,
+        pays: payload.pays,
+        telephone: payload.telephone,
+        email: payload.email_contact,
+        date_naissance: payload.date_naissance
+      })
+      .pipe(
+        catchError(err => this.handleError(err))
+      );
+  }
+
+  /** Connexion + récupération de /me */
+  login(credentials: { email: string; password: string }): Observable<User> {
+    return this.http
+      .post<LoginResponse>(`${this.apiUrl}/login`, credentials)
+      .pipe(
+        tap(res => this.saveToken(res.token)),
+        switchMap(() => this.me()),
+        catchError(err => this.handleError(err))
+      );
   }
 
   me(): Observable<User> {
-    const meUrl = `${this.apiUrl}/me`;
-    const headers = this.getAuthHeaders();
-
-    if (!this.currentToken()) {
-      return throwError(() => new Error('No token found.'));
-    }
-
-    return this.http.get<User>(meUrl, { headers }).pipe(
-      tap(user => this.currentUser.set(user)),
-      catchError(this.handleError.bind(this))
-    );
+    return this.http
+      .get<User>(`${this.apiUrl}/me`, { headers: this.authHeaders() })
+      .pipe(
+        tap(u => this.userSignal.set(u)),
+        catchError(err => this.handleError(err))
+      );
   }
 
-  refresh(): Observable<RefreshResponse> {
-    const refreshUrl = `${this.apiUrl}/refresh`;
-    const headers = this.getAuthHeaders();
-    if (!this.currentToken()) {
-      return throwError(() => new Error('No token for refresh.'));
-    }
-    return this.http.post<RefreshResponse>(refreshUrl, {}, { headers }).pipe(
-      tap(response => {
-        this.saveToken(response.token);
-      }),
-      catchError(this.handleError.bind(this))
-    );
-  }
-
-  logout(): Observable<any> {
-    const logoutUrl = `${this.apiUrl}/logout`;
-    const headers = this.getAuthHeaders();
-    const apiCall = this.currentToken()
-      ? this.http.post(logoutUrl, {}, { headers }).pipe(catchError(error => {
-        console.warn('Server logout failed, proceeding with client cleanup.', error);
-        return of(null);
-      }))
+  logout(): Observable<unknown> {
+    const call$ = this.getToken()
+      ? this.http.post(`${this.apiUrl}/logout`, {}, { headers: this.authHeaders() })
+        .pipe(catchError(() => of(null)))
       : of(null);
 
-    return apiCall.pipe(
-      finalize(() => {
-        this.performLogoutCleanup();
-        this.router.navigate(['/login']);
-      })
-    );
+    return call$.pipe(finalize(() => this.clearAuth()));
   }
 
   checkAuthStatus(): Observable<User | null> {
-    const token = this.currentToken();
-    if (token) {
-      // Pour l'instant, tant qu'on n'a pas /api/me, on fait simple :
-      return of(this.currentUser());
-    } else {
-      return of(null);
-    }
+    if (!this.getToken()) return of(null);
+    const u = this.userSignal();
+    return u ? of(u) : this.me().pipe(catchError(() => of(null)));
   }
 
+  public getCurrentUser(): User | null {
+    return this.userSignal();
+  }
 }

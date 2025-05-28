@@ -1,25 +1,47 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-
-import { HttpClient } from '@angular/common/http';
+import { Component, OnInit, inject } from '@angular/core';
+import { Observable, map }            from 'rxjs';
+import { AuthService, User }         from '../../services/auth.service';
+import { ClientService, Client }     from '../../services/client.service';
+import { Reservation }               from '../../models/reservation.model';
+import {AsyncPipe, DatePipe} from '@angular/common';
+import {MatButton} from '@angular/material/button';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-profile',
-  standalone: true,
-  imports: [],
-  templateUrl: './profile.component.html'
+  templateUrl: './profile.component.html',
+  imports: [
+    DatePipe,
+    AsyncPipe,
+    MatButton
+  ],
+  styleUrls: ['./profile.component.scss']
 })
 export class ProfileComponent implements OnInit {
-  private http = inject(HttpClient);
-  clientData = signal<any>(null);
-  isClient = signal<boolean>(false);
+  private auth    = inject(AuthService);
+  private clientS = inject(ClientService);
+  private router  = inject(Router);
 
-  ngOnInit(): void {
-    this.http.get('http://localhost:8000/api/me').subscribe({
-      next: (data: any) => {
-        this.clientData.set(data);
-        this.isClient.set(!!data?.client_id || !!data?.client);
-      },
-      error: (err) => console.error('Erreur lors de la récupération du profil', err)
-    });
+  /** 1) récupère User + embedded client.locations.voiture depuis /api/me */
+  user$!: Observable<User & { client?: { locations?: Reservation[] } }>;
+
+  /** 2) récupère « Client » métier depuis /api/client */
+  client$!: Observable<Client>;
+
+  /** 3) extrait la liste des réservations du User */
+  locations$!: Observable<Reservation[]>;
+
+  ngOnInit() {
+    this.user$ = this.auth.me();
+
+    this.client$ = this.clientS.getAuthenticatedClient();
+
+    this.locations$ = this.user$.pipe(
+      map(u => u.client?.locations ?? [])
+    );
+  }
+
+  editClientInfo(): void {
+    this.router.navigate(['/profil/edit']);
   }
 }

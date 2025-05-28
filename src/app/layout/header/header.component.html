@@ -5,27 +5,33 @@
     </div>
     <div class="nav-right">
 
-      <!-- Utilisateur non connecté -->
-      @if (!authService.isAuthenticated()) {
+      <!-- Si non connecté -->
+      @if (!auth.isAuthenticated()) {
         <a routerLink="/login" class="nav-link">Connexion</a>
         <a routerLink="/register" class="nav-link nav-link-button">Inscription</a>
-      } @else {
+      }
+
+      <!-- Si connecté -->
+      @if (auth.isAuthenticated()) {
+
+        <!-- Admin ou Agent -->
         @if (isAgentOrAdmin()) {
-          <a routerLink="/admin/clients"      class="nav-link">Clients</a>
+          <a routerLink="/admin/clients" class="nav-link">Clients</a>
           <a routerLink="/admin/reservations" class="nav-link">Réservations</a>
-          <a routerLink="/admin/voitures"     class="nav-link">Voitures</a>
-        } @else {
-          <a routerLink="/profil"             class="nav-link">Profil</a>
+          <a routerLink="/admin/voitures" class="nav-link">Voitures</a>
+        }
+
+        <!-- Client simple -->
+        @if (!isAgentOrAdmin()) {
+          <a routerLink="/profil" class="nav-link">Profil</a>
           <a routerLink="/client/reservations" class="nav-link">Mes Réservations</a>
         }
+
         <div class="user-menu">
-          <span class="user-name">{{ authService.currentUser()?.name }}</span>
+          <span class="user-name">{{ auth.getCurrentUser()?.name }}</span>
           <button class="logout-button" (click)="logout()">Déconnexion</button>
         </div>
       }
-
-      <!-- Utilisateur connecté -->
-
     </div>
   </nav>
 </header>

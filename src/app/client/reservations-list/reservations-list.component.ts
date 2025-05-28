@@ -1,7 +1,6 @@
-// src/app/client/reservations-list/reservations-list.component.ts
-
-import { Component, OnInit, Output, EventEmitter, inject } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, inject, Input } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Router, RouterModule } from '@angular/router';
 
 import { MatTableModule } from '@angular/material/table';
 import { MatSortModule, Sort } from '@angular/material/sort';
@@ -10,13 +9,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { Router, RouterModule } from '@angular/router';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { DatePipe } from '@angular/common';
 
 import { ReservationService } from '../../services/reservation.service';
 import { Reservation } from '../../models/reservation.model';
 import { AgencyService, Agence } from '../../services/agency.service';
-import {DatePipe} from '@angular/common';
-import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-reservations-list',
@@ -31,8 +29,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     MatSelectModule,
     MatButtonModule,
     MatIconModule,
-    DatePipe,
-    MatTooltipModule
+    MatTooltipModule,
+    DatePipe
   ],
   templateUrl: './reservations-list.component.html',
   styleUrls: ['./reservations-list.component.scss']
@@ -42,9 +40,10 @@ export class ReservationsListComponent implements OnInit {
   @Output() editReservation   = new EventEmitter<number>();
   @Output() deleteReservation = new EventEmitter<number>();
 
-  private reservationSvc = inject(ReservationService);
-  private agencySvc      = inject(AgencyService);
-  private router         = inject(Router);
+  /** Si true, on masque filtres « client » et « agence », et la colonne client */
+  @Input() clientMode = false;
+  /** ID du client si clientMode */
+  @Input() clientId: number | null = null;
 
   reservations: Reservation[] = [];
   agences: Agence[] = [];
@@ -53,43 +52,73 @@ export class ReservationsListComponent implements OnInit {
   agenceFilter  = new FormControl<number | null>(null);
   voitureFilter = new FormControl('');
 
-  displayedColumns = [
-    'date_debut',
-    'date_fin',
-    'vehicule',
-    'client',
-    'statut',
-    'facture',
-    'retrait',
-    'retour',
-    'actions'
-  ];
+  /** Colonnes affichées, on enlève 'client' si clientMode */
+  displayedColumns: string[] = [];
+
+  private reservationSvc = inject(ReservationService);
+  private agencySvc      = inject(AgencyService);
+  private router         = inject(Router);
 
   ngOnInit() {
+    // Charger la liste des agences pour le filtre
     this.agencySvc.getAgences().subscribe({
       next: list => this.agences = list,
       error: err  => console.error('Impossible de charger les agences', err)
     });
 
-    this.load();
+    // Initialiser displayedColumns
+    const baseCols = [
+      'date_debut',
+      'date_fin',
+      'vehicule',
+      'client',
+      'statut',
+      'facture',
+      'retrait',
+      'retour',
+      'actions'
+    ];
+    this.displayedColumns = this.clientMode
+      ? baseCols.filter(col => col !== 'client')
+      : baseCols.slice();
+
+    // Réaction aux changements de filtres
     this.clientFilter.valueChanges.subscribe(() => this.load());
     this.agenceFilter.valueChanges.subscribe(() => this.load());
     this.voitureFilter.valueChanges.subscribe(() => this.load());
+
+    // Chargement initial
+    this.load();
   }
 
   private load() {
-    const f: { client?: number; agence?: number } = {};
-    const c = this.clientFilter.value?.trim();
-    if (c) {
-      const n = Number(c);
-      if (!isNaN(n)) f.client = n;
+    const f: any = {};
+
+    if (this.clientMode && this.clientId != null) {
+      // Mode client → on force le filtre sur son propre ID
+      f.client = this.clientId;
+    } else {
+      // Ancien comportement pour Admin/Agent
+      const c = this.clientFilter.value?.trim();
+      if (c) {
+        const n = Number(c);
+        if (!isNaN(n)) {
+          f.client = n;
+        }
+      }
+      if (this.agenceFilter.value != null) {
+        f.agence = this.agenceFilter.value;
+      }
     }
-    if (this.agenceFilter.value != null) {
-      f.agence = this.agenceFilter.value;
+
+    const v = this.voitureFilter.value?.trim();
+    if (v) {
+      f.voiture = v;
     }
+
     this.reservationSvc.getAll(f).subscribe({
-      next: data => this.reservations = data,
-      error: err  => console.error('Impossible de charger les réservations', err)
+      next: (data: Reservation[]) => this.reservations = data,
+      error: err => console.error('Impossible de charger les réservations', err)
     });
   }
 
@@ -120,22 +149,15 @@ export class ReservationsListComponent implements OnInit {
     window.open(`http://localhost:8000/api/reservations/${id}/invoice`, '_blank');
   }
 
-  /** Lance le composant de retrait */
   startRetrait(id: number) {
     this.router.navigate(['/agent/withdraw', id]);
   }
-
-  /** Visualise un retrait existant */
   viewRetrait(id: number) {
     this.router.navigate(['/agent/withdraw', id]);
   }
-
-  /** Lance le composant de retour */
   goToReturn(id: number) {
     this.router.navigate(['/agent/return', id]);
   }
-
-  /** Visualise un retour existant */
   viewRetour(id: number) {
     this.router.navigate(['/agent/return', id]);
   }

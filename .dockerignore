@@ -1,0 +1,15 @@
+# Ignorer les dépendances locales
+node_modules
+npm-debug.log
+yarn-error.log
+
+# Ignorer les artefacts locaux
+dist
+coverage
+.git
+.gitignore
+
+# IDE / OS
+.vscode
+.idea
+.DS_Store

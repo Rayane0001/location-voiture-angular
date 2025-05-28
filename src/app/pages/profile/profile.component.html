@@ -1,38 +1,63 @@
-@if (clientData()) {
-  <div>
-    <h2>Bienvenue, {{ clientData().nom }} {{ clientData().prenom }}</h2>
-    <p><strong>Email :</strong> {{ clientData().user?.email }}</p>
-    <p><strong>Adresse :</strong> {{ clientData().adresse }}, {{ clientData().ville }} ({{ clientData().code_postal }})</p>
-    <p><strong>Téléphone :</strong> {{ clientData().telephone }}</p>
-    <h3>Conducteur associé</h3>
-    @if (clientData().conducteur) {
-      <div>
-        <p><strong>Nom :</strong> {{ clientData().conducteur.nom }}</p>
-        <p><strong>Prénom :</strong> {{ clientData().conducteur.prenom }}</p>
-        <p><strong>Date de naissance :</strong> {{ clientData().conducteur.date_naissance }}</p>
-      </div>
-    }
-    <h3>Facturation</h3>
-    @if (clientData().facturation) {
-      <div>
-        <p><strong>Méthode :</strong> {{ clientData().facturation.methode }}</p>
-        <p><strong>IBAN :</strong> {{ clientData().facturation.iban }}</p>
-      </div>
-    }
-    <h3>Réservations</h3>
-    <ul>
-      @for (r of clientData().reservations; track r) {
-        <li>
-          Voiture : {{ r.voiture.marque }} {{ r.voiture.modele }} - du {{ r.date_debut }} au {{ r.date_fin }}
-        </li>
-      }
-    </ul>
-    <!-- Formulaire de modification des infos client (pas User !) -->
-    <button>Modifier mes infos</button>
-  </div>
-} @else {
-  <h2>Profil utilisateur</h2>
-  <p><strong>Nom :</strong> {{ clientData()?.name }}</p>
-  <p><strong>Email :</strong> {{ clientData()?.email }}</p>
-}
+@if (user$ | async; as u) {
+  <!-- Si c'est un client -->
+  @if (u.role === 'CLIENT') {
+    <!-- Attendre /api/client -->
+    @if (client$ | async; as c) {
+      <h2>Bienvenue, {{ c.prenom }} {{ c.nom }}</h2>
+      <p><strong>Email :</strong> {{ u.email }}</p>
+      <p>
+        <strong>Adresse :</strong>
+        {{ c.adresse }}, {{ c.ville }} ({{ c.code_postal }})
+      </p>
+      <p>
+        <strong>Téléphone :</strong>
+        {{ c.telephone || 'Non renseigné' }}
+      </p>
 
+      <h3>Informations du conducteur</h3>
+      <ul>
+        <li><strong>Date de naissance :</strong> {{ c.date_naissance || 'Non renseignée' }}</li>
+        <li><strong>Numéro de permis :</strong> {{ c.num_permis || 'Non renseigné' }}</li>
+        <li><strong>Date de délivrance :</strong> {{ c.date_delivrance_permis || 'Non renseignée' }}</li>
+        <li><strong>Pays de délivrance :</strong> {{ c.pays_delivrance_permis || 'Non renseigné' }}</li>
+      </ul>
+
+      <h3>Informations de facturation</h3>
+      <ul>
+        <li><strong>Adresse :</strong> {{ c.adresse_facturation || 'Non renseignée' }}</li>
+        <li><strong>Code postal :</strong> {{ c.code_postal_facturation || 'Non renseigné' }}</li>
+        <li><strong>Ville :</strong> {{ c.ville_facturation || 'Non renseignée' }}</li>
+        <li><strong>Pays :</strong> {{ c.pays_facturation || 'Non renseigné' }}</li>
+      </ul>
+
+      <h3>Mes réservations</h3>
+      @if (locations$ | async; as locs) {
+        <ul>
+          @for (r of locs; track r) {
+            <li>
+              {{ r.voiture?.marque || r.voiture?.categorie?.nom }}
+              {{ r.voiture?.modele }}
+              – du {{ r.date_debut | date }} au {{ r.date_fin | date }}
+              ({{ r.statut }})
+            </li>
+          }
+        </ul>
+      } @else {
+        <p>Aucune réservation pour le moment.</p>
+      }
+
+      <button mat-raised-button color="primary" (click)="editClientInfo()">
+        Modifier mes informations
+      </button>
+    } @else {
+      <p>Chargement des informations client…</p>
+    }
+  } @else {
+    <h2>Profil utilisateur</h2>
+    <p><strong>Nom :</strong> {{ u.name }}</p>
+    <p><strong>Email :</strong> {{ u.email }}</p>
+  }
+  <!-- Profil « User » si pas Client -->
+} @else {
+  <p>Chargement du profil…</p>
+}
