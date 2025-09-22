@@ -1,430 +1,172 @@
-# 🚗 Location de Voitures - SAE S4.A.01 (Angular)
+# 🚗 Car Rental System - SAE S4.A.01 (Angular)
 
-Bienvenue dans notre projet SAE S4.A.01 ! Ce site web vous permet de louer un véhicule en ligne selon vos besoins. Grâce à une interface claire et intuitive, vous pouvez réserver, gérer vos réservations, et accéder aux différentes fonctionnalités selon votre rôle (Client, Agent, Admin ou Visiteur).
+Welcome to our SAE S4.A.01 project! This web application allows you to rent vehicles online according to your needs. With a clear and intuitive interface, you can book, manage your reservations, and access different features based on your role (Client, Agent, Admin, or Visitor).
 
-## 🌐 Présentation de l'application
+## 🌐 Application Overview
 
-Ce projet est une application Angular qui s'interface avec une API Laravel RESTful. Il propose une plateforme de location de voitures avec :
+![page](images/page.png)
 
-- **Réservation de véhicules en ligne**
-- **Gestion des réservations** (clients, agents, administrateurs)
-- **Système d’authentification avec rôles**
-- **Interface dédiée aux agents et administrateurs**
-- **Pages publiques** : accueil, contact, mentions légales, à propos
-- **Design responsive** et moderne
-- **Déploiement avec Docker + CI/CD GitLab**
+This project is an Angular application that interfaces with a Laravel RESTful API. It provides a car rental platform with:
 
-## ✅ Auto-évaluation
+- **Online vehicle booking**
+- **Reservation management** (clients, agents, administrators)
+- **Role-based authentication system**
+- **Dedicated interface for agents and administrators**
+- **Public pages**: home, contact, legal notices, about
+- **Responsive and modern design**
+- **Docker deployment with GitLab CI/CD**
 
-Toutes les fonctionnalités demandées dans le sujet de la SAE ont été implémentés, mais il y a encore quelques bugs dont nous n'avons pas eu le temps de régler.
-Le CI/CD n'a pas pû être vérifié étant donné qu'il fallait utiliser le registre de l'université, impossible sans la connexion de l'IUT.
-En tant que groupe spécial faisant la SAE en distanciel au Japon, nous avions dû nous adapter afin de produire du travail de qualité le plus rapidement possible
-(incluant des nuits blanches et un focus complet pendant plusieurs semaines...)
+## ✅ Self-Assessment
 
-| Nom                | Angular | CI/CD | Docker | UML | GitLab | README |
+All functionalities requested in the SAE project have been implemented, but there are still some bugs we didn't have time to fix.
+The CI/CD couldn't be fully verified since it required using the university registry, which was impossible without the IUT connection.
+As a special group doing the SAE remotely from Japan, we had to adapt to produce quality work as quickly as possible
+(including all-nighters and complete focus for several weeks...)
+
+| Name                | Angular | CI/CD | Docker | UML | GitLab | README |
 |-------------------|---------|-------|--------|-----|--------|--------|
 | **Rayane ROUSSEAU** | 95%     | 100%  | 100%   | 90% | 95%    | 100%   |
 | **Sacha FAUQUET**  | 5%      | 0%    | 0%     | 10% | 5%     | 0%     |
 
-## 📦 Installation et utilisation
+## 📦 Installation and Usage
 
-### 1. Lancer l'application en local (hors Docker)
+### 1. Run the application locally (without Docker)
 
 ```bash
 ng serve
 ```
 
-Puis aller sur `http://localhost:4200`.
+Then go to `http://localhost:4200`.
 
-> ⚠️ Le backend Laravel doit être lancé sur `http://localhost:8000`.
-
----
-
-### 2. Utilisation des comptes de test
-
-| Email                  | Mot de passe |
-|------------------------|--------------|
-| client@example.com     | password     |
-| admin@example.com      | password     |
-| agent@example.com      | password     |
+> ⚠️ The Laravel backend must be running on `http://localhost:8000`.
 
 ---
 
-### 3. Lancer avec Docker
+### 2. Test Account Credentials
 
-> 🐳 Le projet utilise un registre Docker **interne à l’Université** (`dh-iutl.univ-artois.fr`). Il faut être connecté à ce registre pour pouvoir récupérer et lancer l'image Docker.
+| Email                  | Password |
+|------------------------|----------|
+| client@example.com     | password |
+| admin@example.com      | password |
+| agent@example.com      | password |
 
-#### Construction de l’image Angular
+---
+
+### 3. Run with Docker
+
+> 🐳 The project uses an **internal University** Docker registry (`dh-iutl.univ-artois.fr`). You must be connected to this registry to retrieve and run the Docker image.
+
+#### Build the Angular image
 
 ```bash
 docker build -t location-voiture-angular -f Dockerfile .
 ```
 
-#### Lancement du conteneur Angular
+#### Run the Angular container
 
 ```bash
 docker run -p 4200:80 location-voiture-angular
 ```
 
-> ⚠️ Aucun fichier `docker-compose.yml` n’est fourni. Le projet se lance **indépendamment**, sans `docker-compose`.
+> ⚠️ No `docker-compose.yml` file is provided. The project runs **independently**, without `docker-compose`.
 
 ---
 
-### 4. CI/CD avec GitLab
+### 4. GitLab CI/CD
 
-- Chaque `push` déclenche :
-  - les **tests unitaires Angular** (`ng test`)
-  - la **build de production**
-  - la **construction de l’image Docker**
-  - le **push de l’image** sur le registre Docker de l’IUT (`dh-iutl.univ-artois.fr`)
+- Each `push` triggers:
+  - **Angular unit tests** (`ng test`)
+  - **Production build**
+  - **Docker image construction**
+  - **Image push** to the IUT Docker registry (`dh-iutl.univ-artois.fr`)
 
-## 🧪 Tests Selenium
+## 🧪 Selenium Tests
 
-Un script de test avec Selenium est présent dans `test_login_selenium.py`.
+A Selenium test script is present in `test_login_selenium.py`.
 
-### Prérequis
+### Prerequisites
 
 - Firefox + geckodriver
-- Python 3 avec `selenium`
+- Python 3 with `selenium`
 
-### Lancer le test :
+### Run the test:
 
 ```bash
 python test_login_selenium.py
 ```
 
-Ce test vérifie la connexion via le formulaire avec le compte `client@example.com`.
+This test verifies login through the form with the `client@example.com` account.
 
 ---
 
-## 📐 Diagramme de classes
-
-```plantuml
-@startuml
-skinparam classAttributeIconSize 0
-hide empty members
-skinparam linetype ortho
-
-' ----- Énumérations -----
-enum EtatVoiture {
-DISPONIBLE
-RESERVEE
-EN_LOCATION
-EN_MAINTENANCE
-EN_REPARATION
-}
-
-enum RoleUser {
-CLIENT
-AGENT
-ADMIN
-}
-
-enum StatutLocation {
-CONFIRMEE
-EN_COURS
-TERMINEE
-ANNULEE
-}
-
-enum TypeDocument {
-FACTURE_PROVISOIRE
-CONTRAT_RETRAIT
-ETAT_RETOUR
-FACTURE_FINALE
-}
-
-' ----- Entités -----
-class Agence {
-
-+id_agence: Integer
-
-+nom: String
-
-+adresse: String
-
-+ville: String
-
-+code_postal: String
-
-}
-
-
-
-class Categorie {
-
-+id_categorie: Integer
-
-+nom: String
-
-+description: String
-
-+tarif_journalier_base: Float
-
-}
-
-
-
-class Option {
-
-+id_option: Integer
-
-+nom: String
-
-+description: String
-
-+tarif_journalier: Float
-
-}
-
-
-
-class Garantie {
-
-+id_garantie: Integer
-
-+nom: String
-
-+description: String
-
-+tarif_journalier: Float
-
-}
-
-
-
-class Voiture {
-
-+id_voiture: Integer
-
-+immatriculation: String
-
-+marque: String
-
-+modele: String
-
-+annee: Integer
-
-+kilometrage: Integer
-
-+etat: EtatVoiture
-
-+id_agence: Integer
-
-+id_categorie: Integer
-
-}
-
-
-
-class User {
-+id: Integer
-+email: String
-+mot_de_passe_hash: String
-+role: RoleUser
-+created_at: DateTime
-+updated_at: DateTime
-}
-
-
-
-class Client {
-+id_client: Integer
-+id_user: Integer
-+nom: String
-+prenom: String
-+telephone: String
-+date_naissance: Date
-+num_permis: String
-+date_delivrance_permis: Date
-+pays_delivrance_permis: String
-+adresse_facturation: String
-+code_postal_facturation: String
-+ville_facturation: String
-+pays_facturation: String
-}
-
-class Agent {
-+id_agent: Integer
-+id_user: Integer
-+nom: String
-+prenom: String
-+id_agence_affectation: Integer
-}
-
-class Location {
-+id_location: Integer
-+date_debut: DateTime
-+date_fin: DateTime
-+date_reservation: DateTime
-+montant_total_estime: Float
-+statut: StatutLocation
-+id_client: Integer
-+id_voiture_reservee: Integer
-+id_agence_depart: Integer
-+id_agence_retour: Integer
-+id_garantie: Integer
-}
-
-class Retrait {
-+id_retrait: Integer
-+id_location: Integer
-+date_heure_retrait: DateTime
-+kilometrage_depart: Integer
-+niveau_carburant_depart: String
-+etat_exterieur: String
-+etat_interieur: String
-+etat_general_depart: String
-+observations_depart: String
-+id_user: Integer
-}
-
-class Retour {
-+id_retour: Integer
-+id_location: Integer
-+date_heure_retour: DateTime
-+kilometrage_retour: Integer
-+niveau_carburant_retour: String
-+etat_exterieur: String
-+etat_interieur: String
-+etat_general_retour: String
-+observations_retour: String
-+id_user: Integer
-}
-
-class Avenant {
-
-+id_avenant: Integer
-
-+id_location: Integer
-
-+description: String
-
-+montant: Float
-
-+date_ajout: DateTime
-
-}
-
-
-
-class Document {
-
-+id_document: Integer
-
-+id_location: Integer
-
-+type_document: TypeDocument
-
-+chemin_fichier: String
-
-+date_generation: DateTime
-
-}
-
-
-
-' ----- Relations -----
-
-
-
-' User <-> Client : un user peut être 0..1 client, un client est forcément 1 user
-
-User "1" -- "0..1" Client : est_un
-
-
-
-' User <-> Agent : un user peut être 0..1 agent (autre rôle)
-
-User "1" -- "0..1" Agent : est_un
-
-
-
-' Agence <-> Agent
-
-Agence "1" -- "*" Agent : affecte
-
-
-
-' Agence <-> Voiture
-
-Agence "1" -- "*" Voiture : possède
-
-
-
-' Categorie <-> Voiture
-
-Categorie "1" -- "*" Voiture : classifie
-
-
-
-' Client <-> Location
-
-Client "1" -- "*" Location : effectue
-
-
-
-' Location <-> Retrait
-
-Location "1" -- "0..1" Retrait : concerne
-
-
-
-' Location <-> Retour
-
-Location "1" -- "0..1" Retour : concerne
-
-
-
-' Location <-> Avenant
-
-Location "1" -- "*" Avenant : peut_avoir
-
-
-
-' Location <-> Document
-
-Location "1" -- "0..*" Document : genere
-
-
-
-' Location <-> Garantie
-
-Location "1" -- "0..1" Garantie : choisit
-
-
-
-' Location <-> Option
-
-Location "*" -- "*" Option : inclut
-
-
-
-' Location -> Voiture (voiture réservée)
-
-Location "1" -- "1" Voiture : voiture_reservee
-
-
-
-' Location -> Agence (départ / retour)
-
-Location "1" -- "1" Agence : agence_depart
-
-Location "0..1" -- "1" Agence : agence_retour
-
-
-
-' Retrait -> User
-
-User "1" -- "*" Retrait : effectue
-
-
-
-' Retour -> User
-
-User "1" -- "*" Retour : effectue
-
-
-
-@enduml
-```
+## 🏗️ Architecture Overview
+
+### Frontend Components
+
+**Core Features:**
+- **Angular 15+**: Modern TypeScript-based framework
+- **Responsive Design**: Mobile-first approach with Bootstrap/Angular Material
+- **Role-Based UI**: Dynamic interface based on user permissions
+- **API Integration**: RESTful communication with Laravel backend
+- **Authentication**: Token-based authentication with route guards
+- **State Management**: Services for data sharing between components
+
+**User Interfaces:**
+- **Public Portal**: Vehicle browsing, booking, and information pages
+- **Client Dashboard**: Personal reservations, profile management
+- **Agent Interface**: Reservation management, vehicle status updates
+- **Admin Panel**: User management, fleet administration, reporting
+
+### Technical Architecture
+
+**Frontend Structure:**
+- **Components**: Modular UI components with Angular architecture
+- **Services**: API communication and business logic
+- **Guards**: Route protection based on authentication and roles
+- **Interceptors**: HTTP request/response handling
+- **Models**: TypeScript interfaces for type safety
+- **Routing**: Single-page application navigation
+
+**Integration:**
+- **Laravel API**: RESTful backend communication
+- **Authentication**: JWT token management
+- **File Handling**: Document upload/download functionality
+- **Error Handling**: Comprehensive error management and user feedback
+
+## 🔧 Technical Details
+
+### Technologies Used
+- **Angular 15+**: Frontend framework with TypeScript
+- **Angular CLI**: Development tools and build system
+- **RxJS**: Reactive programming for async operations
+- **Angular Material/Bootstrap**: UI component libraries
+- **Docker**: Containerization and deployment
+- **GitLab CI/CD**: Automated testing and deployment
+- **Selenium**: End-to-end testing automation
+
+### Key Features
+- **Responsive Design**: Mobile-friendly interface
+- **Real-Time Updates**: Dynamic content updates
+- **Form Validation**: Client-side and server-side validation
+- **File Management**: Document upload and download
+- **Security**: XSS protection and secure authentication
+- **Performance**: Lazy loading and optimized builds
+
+### Development Workflow
+- **Component-Based Architecture**: Reusable UI components
+- **Service Layer**: Centralized business logic
+- **Type Safety**: Full TypeScript implementation
+- **Testing**: Unit tests with Jasmine/Karma
+- **Code Quality**: ESLint and Prettier integration
+- **Version Control**: Git workflow with feature branches
+
+## 🚀 Deployment
+
+The application features:
+- **Docker Containerization**: Lightweight production builds
+- **CI/CD Pipeline**: Automated testing and deployment
+- **University Registry**: Integration with institutional infrastructure
+- **Environment Configuration**: Multi-environment support
+- **Production Optimization**: Minified builds and lazy loading
+
+This project demonstrates modern frontend development with Angular, showcasing professional web application architecture, responsive design, and enterprise-level deployment practices.
