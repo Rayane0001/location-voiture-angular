@@ -6,7 +6,7 @@ Welcome to our SAE S4.A.01 project! This web application allows you to rent vehi
 
 ![page](images/page.png)
 
-This project is an Angular application that interfaces with a Laravel RESTful API. It provides a car rental platform with:
+This project is an Angular application that interfaces with a [Laravel RESTful API](https://github.com/Rayane0001/location-voiture-api). It provides a car rental platform with:
 
 - **Online vehicle booking**
 - **Reservation management** (clients, agents, administrators)
